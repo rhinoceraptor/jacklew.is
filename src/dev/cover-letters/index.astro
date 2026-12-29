@@ -1,0 +1,28 @@
+---
+// Lists the letters in COVER_LETTERS_DIR (dev server only).
+import Base from '../../layouts/Base.astro';
+import { lettersDir, listLetters } from './letters.ts';
+
+const letters = listLetters();
+---
+
+<Base title="Cover letters">
+  <h1 class="display">Cover letters</h1>
+  {letters.length === 0 && <p>No letters (YYYY-MM-DD-name.md) in {lettersDir()}.</p>}
+  <ul>
+    {
+      letters.map((name) => (
+        <li>
+          <a href={`/cover-letters/${encodeURIComponent(name)}/`}>{name}</a> (
+          <a href={`/cover-letters/${encodeURIComponent(name)}.pdf`}>PDF</a>)
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  h1 {
+    margin-bottom: var(--space-m);
+  }
+</style>

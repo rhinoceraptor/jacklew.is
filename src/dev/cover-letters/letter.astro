@@ -1,0 +1,75 @@
+---
+// A cover letter, styled like the resume (dev server only).
+import Masthead from '../../components/resume/Masthead.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate, isoDate } from '../../lib/dates';
+import { loadResume } from '../../lib/resume';
+import '../../styles/print-page.css';
+import { letterDate, letterPath, listLetters, parseFrontMatter } from './letters.ts';
+
+// Rendered on request: getStaticPaths is cached, so letters added while the dev
+// server runs would be missing.
+export const prerender = false;
+
+const { name = '' } = Astro.params;
+if (!listLetters().includes(name)) return new Response(`No letter named ${name}`, { status: 404 });
+
+const { basics } = loadResume();
+// Astro's own Markdown pipeline, for a file outside the project.
+const { Content, frontmatter } = await import(/* @vite-ignore */ letterPath(name, 'md'));
+const { company, role, recipient, greeting, closing } = parseFrontMatter(name, frontmatter);
+const date = letterDate(name);
+---
+
+<Base navOnly title={['Cover letter', role, company].filter(Boolean).join(', ')}>
+  <article>
+    <Masthead basics={basics} />
+    <div class="letter">
+      <p><time datetime={isoDate(date)}>{formatDate(date)}</time></p>
+      <p class="recipient">{(recipient ?? company).trim()}</p>
+      {role && <p class="role">Re: {role}</p>}
+      <p>{greeting}</p>
+      <Content />
+      <p class="closing">{closing}<br />{basics.name}</p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .letter {
+    max-width: var(--measure);
+    margin-top: var(--space-l);
+  }
+
+  .letter > :global(* + *) {
+    margin-top: var(--space-s);
+  }
+
+  .letter :global(:is(ul, ol)) {
+    padding-left: 1.25em;
+  }
+
+  .recipient {
+    white-space: pre-line;
+  }
+
+  .role {
+    font-weight: 600;
+  }
+
+  @media print {
+    .letter {
+      margin-top: 1.6em;
+      font-size: 10.5pt;
+      line-height: 1.45;
+    }
+
+    .letter > :global(* + *) {
+      margin-top: 0.9em;
+    }
+
+    .closing {
+      break-inside: avoid;
+    }
+  }
+</style>

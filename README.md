@@ -46,6 +46,30 @@ printed copy. `pnpm build` prints the page to `dist/JackLewisResume.pdf` with he
 (`chromium` on your PATH, or set `CHROMIUM_PATH`) and fails if it runs past one Letter page;
 `pnpm dev` serves a fresh one at `/JackLewisResume.pdf`.
 
+## Cover letters
+
+Cover letters share the resume's masthead, fonts and print styles, but their text stays out of
+this public repo: they're read from a separate private one, `../cover-letters` by default (set
+`COVER_LETTERS_DIR` in `.env` to use another folder). Add `YYYY-MM-DD-<name>.md` there:
+
+```md
+---
+company: Acme Corp
+role: Senior Software Engineer # optional
+recipient: | # optional; defaults to the company
+  Hiring Team
+  Acme Corp
+greeting: Dear Hiring Manager, # optional; this is the default
+closing: Sincerely, # optional; this is the default
+---
+
+The letter, in Markdown.
+```
+
+`pnpm dev` previews them at `/cover-letters/`; those routes exist only in the dev server, so
+letters are never built or deployed. `pnpm letter <name>` (any unique part of the file name) saves
+the PDF next to the Markdown file; commit both there to keep a copy of what you sent.
+
 ## Blog posts
 
 Add `src/content/posts/YYYY-MM-DD-<slug>.md`:

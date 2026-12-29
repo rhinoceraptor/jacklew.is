@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "letter": "node scripts/cover-letter.ts",
     "photos:import": "node scripts/import-photos.mjs"
   },
   "dependencies": {

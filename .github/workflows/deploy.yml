@@ -25,8 +25,6 @@ jobs:
       - name: Build the site and resume PDF (pnpm build)
         run: nix build --print-build-logs --impure .#site --out-link site
         env:
-          # Analytics stay off until this repository variable is set (see README.md).
-          # The build reads it only because of --impure.
           PUBLIC_GA_MEASUREMENT_ID: ${{ vars.PUBLIC_GA_MEASUREMENT_ID }}
       - uses: actions/upload-pages-artifact@v5
         with:

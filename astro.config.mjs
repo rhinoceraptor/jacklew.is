@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, envField, fontProviders } from 'astro/config';
+import coverLetters from './src/dev/cover-letters/integration';
 import fontPicker from './src/dev/font-picker/integration';
 import resumePdf from './src/integrations/resume-pdf';
 import { copyCommands } from './src/markdown/copy-commands';
@@ -12,8 +13,9 @@ const fontFile = (pkg, file) => `@fontsource${pkg}/files/${file}.woff2`;
 export default defineConfig({
   site: 'https://jacklew.is',
   trailingSlash: 'ignore',
-  // A dev toolbar app for trying free fonts (dev server only), and the resume PDF.
-  integrations: [fontPicker(), resumePdf()],
+  // A dev toolbar app for trying free fonts and cover letter previews (both dev server
+  // only), and the resume PDF.
+  integrations: [fontPicker(), coverLetters(), resumePdf()],
   env: {
     schema: {
       // Google Analytics measurement ID; analytics stay off until it's set (see README.md).
