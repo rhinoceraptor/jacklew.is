@@ -1,0 +1,50 @@
+---
+// The site's section links, with the current section underlined. Used by the
+// top bar and by the resume page's pinned bar.
+import { isCurrent, navItems } from '../lib/nav';
+
+interface Props {
+  /** Accessible name; give each nav on a page a distinct one. */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<nav aria-label={label}>
+  <ul class="ui-text" role="list">
+    {
+      navItems.map((item) => (
+        <li>
+          <a href={item.href} aria-current={isCurrent(Astro.url.pathname, item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    gap: var(--space-m);
+  }
+
+  a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a[aria-current='page'] {
+    color: var(--ink);
+  }
+
+  a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.45em;
+  }
+</style>

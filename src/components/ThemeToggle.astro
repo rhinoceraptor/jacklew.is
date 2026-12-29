@@ -1,0 +1,95 @@
+---
+// Switches between light and dark. Until it's used, the site follows the
+// system setting (see src/scripts/theme.ts).
+---
+
+<theme-toggle>
+  <button type="button" aria-label="Toggle dark theme">
+    <!-- Moon: shown in light mode -->
+    <svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+    </svg>
+    <!-- Sun: shown in dark mode -->
+    <svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path
+        d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"
+      ></path>
+    </svg>
+  </button>
+</theme-toggle>
+
+<script>
+  import { currentTheme, onThemeChange, setTheme, type Theme } from '../scripts/theme';
+
+  const PAPER: Record<Theme, string> = { light: '#fbfaf6', dark: '#151513' };
+
+  class ThemeToggle extends HTMLElement {
+    #unsubscribe?: () => void;
+
+    connectedCallback() {
+      const button = this.querySelector('button')!;
+      const sync = (theme: Theme) => {
+        button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+        // Browser UI color (e.g. mobile address bar) follows the chosen theme too.
+        for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+          meta.content = PAPER[theme];
+        }
+      };
+      sync(currentTheme());
+      this.#unsubscribe = onThemeChange(sync);
+      button.addEventListener('click', () => setTheme(currentTheme() === 'dark' ? 'light' : 'dark'));
+    }
+
+    disconnectedCallback() {
+      this.#unsubscribe?.();
+    }
+  }
+  customElements.define('theme-toggle', ThemeToggle);
+</script>
+
+<style>
+  theme-toggle {
+    display: inline-flex;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition:
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  button:hover {
+    border-color: var(--rule);
+    color: var(--ink);
+  }
+
+  svg {
+    grid-area: 1 / 1;
+    stroke-width: 1.6;
+  }
+
+  .moon {
+    display: var(--light-only);
+  }
+
+  .sun {
+    display: var(--dark-only);
+  }
+
+  @media print {
+    theme-toggle {
+      display: none;
+    }
+  }
+</style>

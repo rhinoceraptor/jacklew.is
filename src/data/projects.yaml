@@ -1,0 +1,7 @@
+projects:
+  - name: Scry
+    url: https://github.com/rhinoceraptor/scry
+    description: Scry is an experimental bpftrace-like Linux eBPF tracer, written in Rust
+  - name: Iris
+    url: https://github.com/rhinoceraptor/iris
+    description: Iris is a Linux webcam controller similar for Insta360 webcams

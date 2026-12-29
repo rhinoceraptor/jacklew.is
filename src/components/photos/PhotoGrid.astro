@@ -1,0 +1,96 @@
+---
+// Justified grid in CSS alone: full-width rows, each photo at its own aspect
+// ratio. Flexbox fills each row with photos at a starting height, then grows
+// them to fill the width; starting below the target height (--row) leaves room
+// for one more photo per row, so rows end up near the target rather than above it.
+import { type Photo, photoPath } from '../../lib/photos';
+import PhotoImage from './PhotoImage.astro';
+
+interface Props {
+  photos: Photo[];
+}
+
+const { photos } = Astro.props;
+---
+
+<ul class="grid" role="list">
+  {
+    photos.map((photo, i) => (
+      <li style={`--ar: ${(photo.width / photo.height).toFixed(4)}`}>
+        <a href={photoPath(photo)}>
+          <PhotoImage photo={photo} sizes="(max-width: 40rem) 100vw, 60vw" priority={i < 4} />
+          {photo.city && <span class="city">{photo.city}</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .grid {
+    --row: clamp(18rem, 44vw, 34rem);
+    /* Fraction of --row photos start at. Rows grow from here to fill the width,
+       so lower means more, shorter photos per row; 0.7 kept rows closest to
+       --row for a mix of landscape and portrait photos. */
+    --start: 0.7;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  /* Keeps the last row at natural size instead of stretching it full width. */
+  .grid::after {
+    content: '';
+    flex-grow: 1000000;
+  }
+
+  li {
+    /* Scaled up so a row's grow factors always sum to >= 1: flexbox only
+       hands out that fraction of the free space when the sum is below 1,
+       which left a lone portrait photo short of the row's width. */
+    flex-grow: calc(var(--ar) * 1000);
+    flex-basis: calc(var(--ar) * var(--row) * var(--start));
+    aspect-ratio: var(--ar);
+  }
+
+  a {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  a :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms ease, filter 400ms ease;
+  }
+
+  a:hover :global(img) {
+    transform: scale(1.02);
+    filter: brightness(1.04);
+  }
+
+  .city {
+    position: absolute;
+    inset: auto 0 0;
+    padding: var(--space-xs) var(--space-xs) var(--space-2xs);
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+    color: #fff;
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  a:hover .city,
+  a:focus-visible .city {
+    opacity: 1;
+  }
+
+  a:focus-visible {
+    outline-offset: 2px;
+  }
+</style>

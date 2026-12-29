@@ -1,0 +1,106 @@
+# Single source for the resume page and its printed version.
+#
+# Per role:
+#   highlights - shown on the web page and when printed
+#   details    - web only, inside the role's "More detail" dropdown
+#   stack      - technologies, shown on both
+# Roles and education take `start` and `end`, each a month (2015-05) or a
+# season (Fall 2012); omit `end` for something current ("Present").
+
+basics:
+  name: Jack Lewis
+  headline: Software Engineer
+  location: Ypsilanti, MI
+  email: jack@jacklew.is
+  # Printed resume and PDF only: hidden on the web page, though it is in the page's HTML.
+  phone: (734) 945-4125
+  website: https://jacklew.is
+  profiles:
+    - network: GitHub
+      username: rhinoceraptor
+      url: https://github.com/rhinoceraptor
+      # Web page only; left off the printed resume to save space.
+      print: false
+    - network: LinkedIn
+      username: lewisjack1
+      url: https://www.linkedin.com/in/lewisjack1
+
+summary: >-
+  Software engineer with 10+ years' experience across full-stack web development, data pipelines, and autonomous vehicle data tooling.
+
+experience:
+  - company: Torc Robotics (Contract)
+    title: Software Engineer
+    location: Ann Arbor, MI
+    start: 2026-04
+    highlights:
+      - Built a web dashboard for robotic truck and hardware-in-the-loop test bench systems for running health checks, debugging, and diagnosing systems
+      - Built a data pipeline converting vehicle performance metrics data from Parquet to MCAP for analysis in Foxglove alongside source robotics data
+    stack: [Python, C/C++, MCAP, Terraform, AWS]
+
+  - company: Silversight.ai (Contract)
+    title: Senior Software Engineer
+    location: Remote
+    start: 2025-10
+    end: 2026-04
+    highlights:
+      - Led development in early-stage startup of web dashboard and microservices for managing security training campaigns of voice phishing SaaS tool
+    stack: [.NET Core, React, TypeScript, PostgreSQL, GCP]
+
+  - company: May Mobility
+    title: Software Engineer II
+    location: Ann Arbor, MI
+    start: 2022-09
+    end: 2025-08
+    highlights:
+      - Built a tool and data pipeline to extract time-bounded snippets of vehicle robotics data logs
+      - Contributed to drive events pipeline to file events to a Jira board for autonomy engineers
+      - Built Databricks medallion data pipelines for generating robotics performance statistics
+      # - Prototyped on-the-fly robotics data compression
+      - Built a multi-threaded robotics data log compressor using Zstandard compression
+    stack: [Python, C/C++, Rust, PostgreSQL, Databricks, Terraform, AWS]
+
+  - company: StockX
+    title: Software Developer
+    location: Detroit, MI
+    start: 2019-05
+    end: 2022-06
+    highlights:
+      - Built payments and disbursements microservices to decompose functionality from legacy monolith application
+      - Built and operated scripts for blind Dutch auctions for limited brand releases
+      - Developed and maintained checkout flows, and served on the on-call rotation for site reliability
+    stack: [Node.js, TypeScript, PostgreSQL, AWS, Kafka, Kubernetes, PHP, Nginx]
+
+  - company: LLamasoft
+    title: Software Developer
+    location: Ann Arbor, MI
+    start: 2017-08
+    end: 2019-05
+    highlights:
+      - Led greenfield development of supply-chain modeling web application, defining code style and standards
+      - Built a data grid with virtual rendering, infinite scrolling, sorting, filtering, and custom cell editors
+    stack: [React, Redux, SCSS, Docker, Kubernetes, Nginx]
+
+  - company: Alliance Inspection Management
+    title: Software Developer
+    location: Farmington Hills, MI
+    start: 2015-09
+    end: 2017-08
+    highlights:
+      - Built microservices to accept, process, and schedule vehicle inspections, integrating REST and XML services
+      - Built a web application for vehicle lessees to book end-of-lease inspections at their home or office
+    stack: [React, Redux, Angular, SCSS, Node.js, PostgreSQL, Docker]
+
+education:
+  - institution: Western Michigan University
+    credential: B.Sc. Computer Science, Minor in Mathematics
+    location: Kalamazoo, MI
+    start: Fall 2012
+    end: Spring 2015
+
+  - institution: Washtenaw Community College
+    credential: Certificate, Digital Video Production
+    location: Ann Arbor, MI
+    start: Fall 2010
+    end: Spring 2012
+

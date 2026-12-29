@@ -1,0 +1,174 @@
+---
+import type { Role } from '../../lib/resume';
+import ResumeEntry from './ResumeEntry.astro';
+
+interface Props {
+  role: Role;
+}
+
+const { role } = Astro.props;
+---
+
+<article class="role">
+  <ResumeEntry
+    title={role.title}
+    organization={role.company}
+    via={role.via}
+    start={role.start}
+    end={role.end}
+    location={role.location}
+  />
+
+  <ul class="highlights">
+    {role.highlights.map((h) => <li>{h}</li>)}
+  </ul>
+
+  {
+    role.details.length > 0 && (
+      <details class="more">
+        <summary class="ui-text">More detail</summary>
+        <ul class="highlights">
+          {role.details.map((d) => (
+            <li>{d}</li>
+          ))}
+        </ul>
+      </details>
+    )
+  }
+
+  {
+    role.stack.length > 0 && (
+      <ul class="stack" role="list" aria-label="Technologies">
+        {role.stack.map((s) => (
+          <li>{s}</li>
+        ))}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .role + .role {
+    margin-top: var(--space-l);
+  }
+
+  /* Space between the entry's heading and its bullets. */
+  .role > .highlights {
+    margin-top: var(--space-2xs);
+  }
+
+  .highlights {
+    display: grid;
+    gap: var(--space-3xs);
+    padding: 0;
+    list-style: none;
+    max-width: var(--measure);
+  }
+
+  .highlights li {
+    position: relative;
+    padding-left: 1.1em;
+  }
+
+  /* Drawn marker rather than a glyph, so it matches across fonts. */
+  .highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    /* Middle of the first line, whatever the line height (web vs print). */
+    top: calc(0.5lh + 0.05em);
+    width: 0.5em;
+    height: max(0.065em, 0.5pt);
+    background: var(--accent);
+  }
+
+  .more {
+    margin-top: var(--space-2xs);
+    max-width: var(--measure);
+  }
+
+  .more summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    cursor: pointer;
+    list-style: none;
+    color: var(--accent-ink);
+  }
+
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .more summary::before {
+    content: '';
+    width: 0.4em;
+    height: 0.4em;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 200ms ease;
+  }
+
+  .more[open] summary::before {
+    transform: rotate(45deg);
+  }
+
+  .more summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .more::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 250ms ease,
+      content-visibility 250ms allow-discrete;
+  }
+
+  .more[open]::details-content {
+    block-size: auto;
+  }
+
+  .more > .highlights {
+    margin-top: var(--space-2xs);
+    padding: var(--space-xs) var(--space-s);
+    border-left: 2px solid var(--rule);
+    color: var(--ink-muted);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-xs);
+    margin-top: var(--space-xs);
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.01em;
+  }
+
+  @media print {
+    .role + .role {
+      margin-top: 0.85em;
+    }
+
+    .role > .highlights {
+      margin-top: 0.25em;
+    }
+
+    /* Slightly tighter bullets keep the whole resume on one page. */
+    .highlights {
+      gap: 0.1em;
+    }
+
+    .more {
+      display: none;
+    }
+
+    .stack {
+      margin-top: 0.25em;
+    }
+  }
+</style>

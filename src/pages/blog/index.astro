@@ -1,0 +1,94 @@
+---
+import Base from '../../layouts/Base.astro';
+import { formatDate, isoDate } from '../../lib/dates';
+import { getPosts, postExcerpt, postPath } from '../../lib/posts';
+
+const posts = await getPosts();
+const years = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
+---
+
+<Base title="Blog">
+  <h1 class="visually-hidden">Blog</h1>
+
+  {
+    [...years].map(([year, yearPosts]) => (
+      <section class="labeled" aria-labelledby={`y${year}`}>
+        <h2 class="label" id={`y${year}`}>{year}</h2>
+        <ol role="list">
+          {yearPosts.map((post) => (
+            <li>
+              <article>
+                <h3>
+                  <a href={postPath(post)}>{post.data.title}</a>
+                </h3>
+                <p class="excerpt">{postExcerpt(post)}</p>
+                <time class="ui-text" datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+              </article>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  section:first-of-type {
+    margin-top: 0;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+  }
+
+  /* The whole entry is clickable: the title link's ::after stretches over the
+     article, so there's still just one link per post for keyboard and
+     screen-reader users. Hovering anywhere underlines only the title. */
+  article {
+    position: relative;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--space-2xs));
+    border-radius: var(--radius);
+  }
+
+  article:hover h3 a {
+    color: var(--accent-ink);
+    text-decoration: underline;
+  }
+
+  /* Draw the focus ring around the whole entry rather than just the title. */
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  h3 a:focus-visible::after {
+    outline: 2px solid var(--focus);
+  }
+
+  .excerpt {
+    max-width: var(--measure);
+    margin-top: var(--space-3xs);
+    color: var(--ink-muted);
+  }
+
+  time {
+    display: block;
+    margin-top: var(--space-2xs);
+    color: var(--ink-faint);
+  }
+</style>

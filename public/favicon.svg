@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .tile { fill: #9b3d22; }
+    .mark { fill: #ffffff; }
+  </style>
+  <rect class="tile" width="32" height="32" rx="7" />
+  <!-- "JL" in Source Sans 3 (SIL Open Font License), as outlines. -->
+  <path class="mark" transform="matrix(0.02568 0 0 -0.02568 3.032 24.217)" d="M216 -12Q148 -12 99.5 17Q51 46 19 108L113 172Q127 145 151 130Q175 115 202 115Q245 115 266.5 141Q288 167 288 234L288 652L435 652L435 222Q435 158 412 104.5Q389 51 340.5 19.5Q292 -12 216 -12ZM586 0L586 652L733 652L733 124L991 124L991 0Z" />
+</svg>

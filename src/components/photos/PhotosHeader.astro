@@ -1,0 +1,136 @@
+---
+// Title, Grid/Map switch and city tags shared by the photo listing pages.
+import { cityPath, getCities, getPhotos } from '../../lib/photos';
+
+interface Props {
+  view: 'grid' | 'map';
+  /** The city being shown, on a city page. */
+  city?: string;
+}
+
+const { view, city } = Astro.props;
+const cities = getCities();
+const total = getPhotos().length;
+---
+
+<header class="photos-header">
+  <h1 class="visually-hidden">{city ? `Photos in ${city}` : view === 'map' ? 'Photo map' : 'Photos'}</h1>
+
+  {
+    cities.length > 0 && (
+      <nav class="cities" aria-label="Photos by city">
+        <ul role="list">
+          <li>
+            <a class="ui-text" href="/photos/" aria-current={view === 'grid' && !city ? 'page' : undefined}>
+              All <span class="count">{total}</span>
+            </a>
+          </li>
+          {cities.map((c) => (
+            <li>
+              <a class="ui-text" href={cityPath(c.city)} aria-current={c.city === city ? 'page' : undefined}>
+                {c.city} <span class="count">{c.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+
+  <nav class="views ui-text" aria-label="Photo views">
+    <a href="/photos/" aria-current={view === 'grid' && !city ? 'page' : undefined}>Grid</a>
+    <a href="/photos/map/" aria-current={view === 'map' ? 'page' : undefined}>Map</a>
+  </nav>
+</header>
+
+<style>
+  /* City tags on the left, Grid/Map on the right, on one row when they fit. */
+  .photos-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-bottom: var(--space-m);
+    margin-bottom: var(--space-l);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .views {
+    flex: none;
+    margin-left: auto;
+  }
+
+  /* Wider screens: tags wrap within their own column so Grid/Map keeps its
+     place at the top right instead of dropping to a row of its own. */
+  @media (min-width: 40rem) {
+    .photos-header {
+      flex-wrap: nowrap;
+      align-items: flex-start;
+    }
+
+    .cities {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  .views {
+    display: flex;
+    padding: 2px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+  }
+
+  .views a {
+    padding: var(--space-3xs) var(--space-s);
+    border-radius: 999px;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .views a:hover {
+    color: var(--ink);
+  }
+
+  .views a[aria-current='page'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .cities ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  .cities a {
+    display: inline-flex;
+    gap: 0.4em;
+    padding: 0.2em 0.75em;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .cities a:hover {
+    border-color: var(--ink-faint);
+    color: var(--ink);
+  }
+
+  .cities a[aria-current='page'] {
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .count {
+    color: var(--ink-faint);
+  }
+</style>
+
+<script>
+  import { trackListing } from '../../scripts/photo-return';
+
+  trackListing();
+</script>

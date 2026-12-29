@@ -1,0 +1,16 @@
+# astro
+node_modules/
+dist/
+.astro/
+
+# local environment (e.g. PUBLIC_GA_MEASUREMENT_ID)
+.env
+.env.*
+
+build
+
+# nix build
+result*
+
+# direnv
+.direnv/

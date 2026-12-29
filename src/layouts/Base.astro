@@ -1,0 +1,224 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import Analytics from '../components/Analytics.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteNav from '../components/SiteNav.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Show only the nav: for pages whose own masthead already shows the name. */
+  navOnly?: boolean;
+  /** Wider page, for photo grids and maps. */
+  wide?: boolean;
+  /** No top or bottom bar: for full-bleed pages (single photos) that bring their own way back. */
+  bare?: boolean;
+  /** Image for link previews (Open Graph/Twitter): a path or URL to a JPEG/PNG. */
+  image?: string;
+  imageAlt?: string;
+  /** Blog posts are articles; everything else is a website. */
+  article?: { published: Date };
+}
+
+const {
+  title,
+  description = 'Jack Lewis - software engineer in Ypsilanti, Michigan.',
+  navOnly = false,
+  wide = false,
+  bare = false,
+  image,
+  imageAlt,
+  article,
+} = Astro.props;
+const pageTitle = title ? `${title} - Jack Lewis` : 'Jack Lewis';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = image && new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <Font cssVariable="--font-source-serif" preload={[{ style: 'normal' }]} />
+    <Font cssVariable="--font-source-code" />
+
+    <!-- Link previews (Open Graph, also read by most chat apps) -->
+    <meta property="og:site_name" content="Jack Lewis" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={title ?? 'Jack Lewis'} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    {article && <meta property="article:published_time" content={article.published.toISOString()} />}
+    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/atom+xml" title="Jack Lewis" href="/feed.xml" />
+    <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)" />
+    {
+      import.meta.env.DEV && (
+        <script is:inline>
+          // Re-apply the dev toolbar font picker's choices before first paint
+          // (see src/dev/font-picker).
+          try {
+            const fonts = Object.entries(JSON.parse(localStorage.getItem('dev-fonts') || '{}'));
+            for (const [prop, stack] of fonts) document.documentElement.style.setProperty(prop, stack);
+            const href = localStorage.getItem('dev-fonts-href');
+            if (fonts.length && href) {
+              const link = Object.assign(document.createElement('link'), {
+                id: 'dev-fonts',
+                rel: 'stylesheet',
+                href,
+              });
+              document.head.append(link);
+            }
+          } catch {}
+        </script>
+      )
+    }
+    <script is:inline>
+      // Apply a saved light/dark choice before first paint (see src/scripts/theme.ts).
+      try {
+        const theme = localStorage.getItem('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <Analytics />
+    <slot name="head" />
+  </head>
+  <body class:list={{ wide }}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {!bare && (
+      <header class:list={['site-header', 'ui-text', { 'nav-only': navOnly }]}>
+        {!navOnly && <a class="wordmark" href="/">Jack Lewis</a>}
+        <SiteNav label="Site" />
+        <ThemeToggle />
+      </header>
+    )}
+
+    <main id="main" class:list={{ 'after-nav-only': navOnly, bare }}>
+      <slot />
+    </main>
+
+    {!bare && <SiteFooter />}
+
+  </body>
+</html>
+
+<style>
+  body.wide {
+    --page-width: var(--wide-width);
+  }
+
+  main {
+    width: min(100% - 2 * var(--gutter), var(--page-width));
+    margin-inline: auto;
+  }
+
+  /* The top bar is the same width on every page, whatever the content's width. */
+  .site-header {
+    width: min(100% - 2 * var(--gutter), var(--wide-width));
+    margin-inline: auto;
+  }
+
+  .site-header {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+  }
+
+  /* The page's masthead carries the name; the nav sits tight above it. */
+  .site-header.nav-only {
+    padding-bottom: 0;
+  }
+
+  .wordmark,
+  .site-header.nav-only::before {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    letter-spacing: -0.01em;
+  }
+
+  .wordmark {
+    text-decoration: none;
+  }
+
+  /* Wordmark (or its stand-in) on the left; nav and theme toggle on the right. */
+  .wordmark,
+  .site-header.nav-only::before {
+    margin-right: auto;
+  }
+
+  .site-header :global(theme-toggle) {
+    align-self: center;
+    margin-left: var(--space-2xs);
+  }
+
+  .wordmark {
+    white-space: nowrap;
+  }
+
+  /* Phones: wordmark and theme toggle on the first row, nav on its own below. */
+  @media (max-width: 28rem) {
+    .site-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      row-gap: var(--space-2xs);
+    }
+
+    .site-header :global(theme-toggle) {
+      grid-row: 1;
+      grid-column: 2;
+      margin-left: 0;
+    }
+
+    .site-header > :global(nav) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Invisible stand-in for the wordmark, so the nav sits on the same baseline
+     (and so in the same spot) as on pages that show the wordmark. */
+  .site-header.nav-only::before {
+    content: '\200b';
+  }
+
+  main {
+    padding-block: var(--space-l) var(--space-2xl);
+  }
+
+  /* Bare pages lay out their own spacing (e.g. a photo page fitting the window). */
+  main.bare {
+    padding-block: 0;
+  }
+
+  main.after-nav-only {
+    padding-top: var(--space-m);
+  }
+
+  @media print {
+    .site-header,
+    .skip-link {
+      display: none;
+    }
+
+    main {
+      width: auto;
+      padding: 0;
+    }
+  }
+</style>

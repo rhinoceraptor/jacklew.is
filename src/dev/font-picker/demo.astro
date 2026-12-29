@@ -1,0 +1,310 @@
+---
+// Specimen page for the dev toolbar font picker: lorem ipsum in each font role
+// (headings, text, labels/dates/nav, mono), styled as the site uses them.
+import Base from '../../layouts/Base.astro';
+import '../../styles/prose.css';
+
+const roles = [
+  ['Headings', '--font-display'],
+  ['Text', '--font-text'],
+  ['Labels, dates, nav', '--font-ui'],
+  ['Mono', '--font-mono'],
+];
+---
+
+<Base title="Font demo" description="Font specimen for the dev font picker.">
+  <header class="intro">
+    <p class="kicker">Dev only · open Fonts in the toolbar below</p>
+    <h1>Lorem ipsum dolor sit amet</h1>
+    <p class="lede">
+      Consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+      Ut enim ad minim veniam, quis nostrud exercitation.
+    </p>
+    <dl class="current">
+      {
+        roles.map(([label, prop]) => (
+          <div>
+            <dt>{label}</dt>
+            <dd data-prop={prop} />
+          </div>
+        ))
+      }
+    </dl>
+  </header>
+
+  <section>
+    <h2 class="label">Headings</h2>
+    <div class="headings">
+      <p class="h-display">Jack Lewis</p>
+      <p class="h-3">Raspberry Pi Door Opener Redux</p>
+      <p class="h-2">Quis nostrud exercitation ullamco</p>
+      <p class="h-1">Senior Software Engineer, <span class="muted">Lorem Industries</span></p>
+      <p class="h-0">Laboris nisi ut aliquip ex ea commodo</p>
+      <p class="h-italic">Experience · Education · Interests</p>
+      <p class="numerals">0123456789 · 1/320s · f/2.8 · 35mm · ISO 400 · 10+ years</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="label">Text</h2>
+    <div class="prose">
+      <p>
+        Lorem ipsum dolor sit amet, <a href="#">consectetur adipiscing</a> elit. Sed do eiusmod tempor
+        incididunt ut labore et dolore magna aliqua. <em>Ut enim ad minim veniam</em>, quis nostrud
+        exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. <strong>Duis aute irure
+        dolor</strong> in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+      </p>
+      <h2>Excepteur sint occaecat</h2>
+      <p>
+        Cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut
+        perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium,
+        totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto.
+      </p>
+      <ul>
+        <li>Built a web dashboard for lorem ipsum and dolor sit amet systems</li>
+        <li>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit</li>
+        <li>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet</li>
+      </ul>
+      <h3>Quis autem vel eum</h3>
+      <p>
+        Iure reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur, vel illum
+        qui dolorem eum fugiat quo voluptas nulla pariatur? “Quotes,” apostrophes’ — and dashes – too.
+      </p>
+      <p class="small">
+        Smaller text: at vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis
+        praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="label">Labels, dates, nav</h2>
+    <div class="ui">
+      <nav class="fake-nav" aria-label="Sample nav">
+        <span>Home</span><span>Blog</span><span>Photos</span><span>Resume</span>
+      </nav>
+      <p class="date">October 21, 2026</p>
+      <p class="meta">Apr 2026 – Present <span class="place">Ann Arbor, MI</span></p>
+      <dl class="details">
+        <div><dt>Camera</dt><dd>Fujifilm X100V</dd></div>
+        <div><dt>Taken</dt><dd>May 27, 2018, 8:14 PM <span class="faint">UTC−4</span></dd></div>
+        <div><dt>Place</dt><dd>Ypsilanti, MI <span class="faint">United States</span></dd></div>
+      </dl>
+      <p class="more"><a href="#">All posts</a> · <a href="#">Print / Save as PDF</a> · <a href="#">RSS</a></p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="label">Mono</h2>
+    <div class="prose mono-demo">
+      <p class="stack"><span>Python</span><span>C/C++</span><span>TypeScript</span><span>PostgreSQL</span><span>AWS</span></p>
+      <p>Inline code like <code>pnpm dev --host 0.0.0.0</code> sits within a sentence.</p>
+      <pre><code>$ ssh pi@raspberrypi.local
+# lorem ipsum: 0O 1lI {}[]() =&gt; != === &amp;&amp;
+const dolor = await fetch('/api/sit-amet?id=42');</code></pre>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Show which family each role currently resolves to.
+  const show = () => {
+    const style = getComputedStyle(document.documentElement);
+    for (const dd of document.querySelectorAll<HTMLElement>('[data-prop]')) {
+      const stack = style.getPropertyValue(dd.dataset.prop!).trim();
+      dd.textContent = stack.split(',')[0].replaceAll(/['"]/g, '').replace(/-[0-9a-f]{16}$/, '');
+    }
+  };
+  show();
+  new MutationObserver(show).observe(document.documentElement, { attributeFilter: ['style'] });
+</script>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+    padding-block: var(--space-m);
+  }
+
+  .kicker {
+    color: var(--ink-faint);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  h1 {
+    margin-top: var(--space-2xs);
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .lede {
+    margin-top: var(--space-m);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.35;
+  }
+
+  .current {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-3xs) var(--space-s);
+    margin-top: var(--space-m);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  .current > div,
+  .details > div {
+    display: contents;
+  }
+
+  .current dt,
+  .details dt {
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-style: italic;
+  }
+
+  .current dd,
+  .details dd {
+    margin: 0;
+  }
+
+  /* Same label-column sections as the resume and home pages. */
+  section {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--space-m);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--rule);
+  }
+
+  .label {
+    padding-top: 0.2em;
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .prose {
+    max-width: var(--measure);
+    margin-top: 0;
+  }
+
+  .headings {
+    display: grid;
+    gap: var(--space-s);
+    font-family: var(--font-display);
+    line-height: var(--leading-tight);
+  }
+
+  .h-display {
+    font-size: var(--step-4);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+
+  .h-3 {
+    font-size: var(--step-3);
+    letter-spacing: -0.015em;
+  }
+
+  .h-2 {
+    font-size: var(--step-2);
+    font-weight: 500;
+  }
+
+  .h-1 {
+    font-size: var(--step-1);
+  }
+
+  .h-0 {
+    font-size: var(--step-0);
+    font-weight: 500;
+  }
+
+  .h-italic {
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .muted {
+    color: var(--ink-muted);
+  }
+
+  .numerals {
+    font-size: var(--step-0);
+  }
+
+  .small {
+    font-size: var(--step--1);
+  }
+
+  .ui {
+    display: grid;
+    gap: var(--space-s);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+  }
+
+  .fake-nav {
+    display: flex;
+    gap: var(--space-m);
+    font-size: var(--step--1);
+  }
+
+  .fake-nav span:last-child {
+    text-decoration: underline 1.5px var(--accent);
+    text-underline-offset: 0.4em;
+  }
+
+  .date {
+    color: var(--ink-faint);
+  }
+
+  .meta {
+    color: var(--ink-muted);
+  }
+
+  .place {
+    margin-left: var(--space-xs);
+    font-size: 0.88em;
+  }
+
+  .details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .faint {
+    color: var(--ink-faint);
+  }
+
+  .more a {
+    color: var(--accent-ink);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9em;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.01em;
+  }
+
+  @media (max-width: 40rem) {
+    section {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+  }
+</style>

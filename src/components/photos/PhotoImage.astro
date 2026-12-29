@@ -1,0 +1,30 @@
+---
+import { fallbackUrl, type Photo, srcset } from '../../lib/photos';
+
+interface Props {
+  photo: Photo;
+  sizes: string;
+  /** Eager-load and prioritize, for the main image on a page. */
+  priority?: boolean;
+  /** Morph between pages with view transitions; names must be unique per page. */
+  transition?: boolean;
+  class?: string;
+}
+
+const { photo, sizes, priority = false, transition = true, class: className } = Astro.props;
+const style = `background-color: ${photo.color}` + (transition ? `; view-transition-name: p-${photo.id}` : '');
+---
+
+<picture class={className}>
+  <source type="image/avif" srcset={srcset(photo)} sizes={sizes} />
+  <img
+    src={fallbackUrl(photo)}
+    alt={photo.alt}
+    width={photo.width}
+    height={photo.height}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'auto' : 'async'}
+    fetchpriority={priority ? 'high' : undefined}
+    style={style}
+  />
+</picture>

@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadProjects } from '../lib/projects';
+
+const projects = loadProjects();
+---
+
+<Base title="Projects">
+  <h1 class="visually-hidden">Projects</h1>
+
+  <section class="labeled" aria-labelledby="software">
+    <h2 class="label" id="software">Software</h2>
+    <ul class="projects" role="list">
+      {
+        projects.map((p) => (
+          <li>
+            <h3>
+              <a href={p.url}>{p.name}</a>
+            </h3>
+            <p>{p.description}</p>
+            <a href={p.url}>{p.url}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .projects {
+    display: grid;
+    gap: var(--space-l);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+  }
+
+  li p {
+    max-width: var(--measure);
+    margin-top: var(--space-2xs);
+  }
+
+  .stack {
+    color: var(--ink-faint);
+  }
+</style>

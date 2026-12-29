@@ -1,0 +1,852 @@
+[
+  {
+    "id": "2018-05-27-img-0680",
+    "source": "IMG_0680.jpeg",
+    "sourceHash": "P4BDBOvDDeONpSNYguO4Ev",
+    "width": 6000,
+    "height": 4000,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#485858",
+    "takenAt": "2018-05-27T12:40:33-04:00",
+    "camera": {
+      "make": "Canon",
+      "model": "Canon EOS 80D",
+      "lens": "EF24-105mm f/4L IS USM",
+      "focalLength": 105,
+      "aperture": 4,
+      "exposureTime": 0.0003125,
+      "iso": 100
+    },
+    "gps": {
+      "lat": 43.082286,
+      "lon": -79.077928
+    },
+    "place": {
+      "lat": 43.082286,
+      "lon": -79.077928,
+      "city": "Niagara Falls",
+      "state": "Ontario",
+      "stateCode": "ON",
+      "country": "Canada",
+      "countryCode": "CA"
+    },
+    "map": "2BbEYpiypqkZw0Qx"
+  },
+  {
+    "id": "2018-05-27-img-0687",
+    "source": "IMG_0687.jpeg",
+    "sourceHash": "pjCvJTmRwFZv2wuMo3QNe3",
+    "width": 6000,
+    "height": 4000,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#585868",
+    "takenAt": "2018-05-27T12:45:45-04:00",
+    "camera": {
+      "make": "Canon",
+      "model": "Canon EOS 80D",
+      "lens": "EF24-105mm f/4L IS USM",
+      "focalLength": 105,
+      "aperture": 4,
+      "exposureTime": 0.003125,
+      "iso": 100
+    },
+    "gps": {
+      "lat": 43.082286,
+      "lon": -79.077928
+    },
+    "place": {
+      "lat": 43.082286,
+      "lon": -79.077928,
+      "city": "Niagara Falls",
+      "state": "Ontario",
+      "stateCode": "ON",
+      "country": "Canada",
+      "countryCode": "CA"
+    },
+    "map": "2BbEYpiypqkZw0Qx"
+  },
+  {
+    "id": "2018-05-27-img-0698",
+    "source": "IMG_0698.jpeg",
+    "sourceHash": "rTDpYSZFEB8V6OS02RuDpp",
+    "width": 6000,
+    "height": 4000,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#a8a8a8",
+    "takenAt": "2018-05-27T12:48:28-04:00",
+    "camera": {
+      "make": "Canon",
+      "model": "Canon EOS 80D",
+      "lens": "EF24-105mm f/4L IS USM",
+      "focalLength": 105,
+      "aperture": 4,
+      "exposureTime": 0.00025,
+      "iso": 100
+    },
+    "gps": {
+      "lat": 43.082286,
+      "lon": -79.077928
+    },
+    "place": {
+      "lat": 43.082286,
+      "lon": -79.077928,
+      "city": "Niagara Falls",
+      "state": "Ontario",
+      "stateCode": "ON",
+      "country": "Canada",
+      "countryCode": "CA"
+    },
+    "map": "2BbEYpiypqkZw0Qx"
+  },
+  {
+    "id": "2018-05-27-img-0786",
+    "source": "IMG_0786.jpeg",
+    "sourceHash": "dPGlAOFDSK_TbgKqSDkuWH",
+    "width": 4000,
+    "height": 6000,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2018-05-27T21:07:38-04:00",
+    "camera": {
+      "make": "Canon",
+      "model": "Canon EOS 80D",
+      "lens": "EF24-105mm f/4L IS USM",
+      "focalLength": 45,
+      "aperture": 4,
+      "exposureTime": 0.016666666666666666,
+      "iso": 5000
+    },
+    "gps": {
+      "lat": 43.082286,
+      "lon": -79.077928
+    },
+    "place": {
+      "lat": 43.082286,
+      "lon": -79.077928,
+      "city": "Niagara Falls",
+      "state": "Ontario",
+      "stateCode": "ON",
+      "country": "Canada",
+      "countryCode": "CA"
+    },
+    "map": "2BbEYpiypqkZw0Qx"
+  },
+  {
+    "id": "2022-11-21-img-0886",
+    "source": "IMG_0886.jpeg",
+    "sourceHash": "lk8Dg78UR6YR8KBMQt8urX",
+    "width": 3024,
+    "height": 4032,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2022-11-21T15:15:42+01:00",
+    "camera": {
+      "make": "Apple",
+      "model": "iPhone 14 Pro",
+      "lens": "iPhone 14 Pro back camera 6.86mm f/1.78",
+      "focalLength": 6.86,
+      "focalLength35mm": 48,
+      "aperture": 1.8,
+      "exposureTime": 0.0015290519877675841,
+      "iso": 64
+    },
+    "gps": {
+      "lat": 45.439844,
+      "lon": 12.340036
+    },
+    "place": {
+      "lat": 45.439844,
+      "lon": 12.340036,
+      "city": "Venice",
+      "state": "Veneto",
+      "stateCode": "34",
+      "country": "Italy",
+      "countryCode": "IT"
+    },
+    "map": "UGVkKp1SQuI5doIl"
+  },
+  {
+    "id": "2022-11-21-img-0893",
+    "source": "IMG_0893.jpeg",
+    "sourceHash": "KzDtx74Hyx9DtHwElQHFiY",
+    "width": 3024,
+    "height": 4032,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#c8c8c8",
+    "takenAt": "2022-11-21T15:38:05+01:00",
+    "camera": {
+      "make": "Apple",
+      "model": "iPhone 14 Pro",
+      "lens": "iPhone 14 Pro back camera 6.86mm f/1.78",
+      "focalLength": 6.86,
+      "focalLength35mm": 48,
+      "aperture": 1.8,
+      "exposureTime": 0.002898550724637681,
+      "iso": 64
+    },
+    "gps": {
+      "lat": 45.439344,
+      "lon": 12.339033
+    },
+    "place": {
+      "lat": 45.439344,
+      "lon": 12.339033,
+      "city": "Venice",
+      "state": "Veneto",
+      "stateCode": "34",
+      "country": "Italy",
+      "countryCode": "IT"
+    },
+    "map": "ib8hQLfRHBBnG96E"
+  },
+  {
+    "id": "2022-11-21-img-0916",
+    "source": "IMG_0916.jpeg",
+    "sourceHash": "Qoj3-Xa8T5VQIkhfUq0-IS",
+    "width": 3024,
+    "height": 4032,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#f8f8f8",
+    "takenAt": "2022-11-21T15:44:34+01:00",
+    "camera": {
+      "make": "Apple",
+      "model": "iPhone 14 Pro",
+      "lens": "iPhone 14 Pro back camera 2.22mm f/2.2",
+      "focalLength": 2.22,
+      "focalLength35mm": 14,
+      "aperture": 2.2,
+      "exposureTime": 0.008264462809917356,
+      "iso": 64
+    },
+    "gps": {
+      "lat": 45.439333,
+      "lon": 12.339008
+    },
+    "place": {
+      "lat": 45.439333,
+      "lon": 12.339008,
+      "city": "Venice",
+      "state": "Veneto",
+      "stateCode": "34",
+      "country": "Italy",
+      "countryCode": "IT"
+    },
+    "map": "nsfVb2qy3uGICDhf"
+  },
+  {
+    "id": "2025-09-01-nzf-0810",
+    "source": "NZF_0810.jpeg",
+    "sourceHash": "5p8Vawuw4M6LUyaZB7pB-_",
+    "width": 6048,
+    "height": 4032,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2025-09-01T22:39:21-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 40mm f/2",
+      "focalLength": 40,
+      "focalLength35mm": 40,
+      "aperture": 4,
+      "exposureTime": 4,
+      "iso": 10000
+    },
+    "gps": {
+      "lat": 45.428258,
+      "lon": -84.252869
+    },
+    "place": {
+      "lat": 45.428258,
+      "lon": -84.252869,
+      "city": "Waverly Township",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "v3guYLd6Sa1Ph_nK"
+  },
+  {
+    "id": "2025-09-02-nzf-0855",
+    "source": "NZF_0855.jpeg",
+    "sourceHash": "FYDfLJLypidKKsO9STBgkd",
+    "width": 4032,
+    "height": 6048,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2025-09-02T20:10:03-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 40mm f/2",
+      "focalLength": 40,
+      "focalLength35mm": 40,
+      "aperture": 11,
+      "exposureTime": 0.03333333333333333,
+      "iso": 400
+    },
+    "gps": {
+      "lat": 45.428258,
+      "lon": -84.252869
+    },
+    "place": {
+      "lat": 45.428258,
+      "lon": -84.252869,
+      "city": "Waverly Township",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "v3guYLd6Sa1Ph_nK"
+  },
+  {
+    "id": "2025-09-02-nzf-1014",
+    "source": "NZF_1014.jpeg",
+    "sourceHash": "KrU5YQpOQKHJxUtmmFIR0i",
+    "width": 2320,
+    "height": 3480,
+    "widths": [
+      480,
+      960,
+      1600,
+      2320
+    ],
+    "color": "#080808",
+    "takenAt": "2025-09-02T20:39:21-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 40mm f/2",
+      "focalLength": 40,
+      "focalLength35mm": 40,
+      "aperture": 7.1,
+      "exposureTime": 0.25,
+      "iso": 1250
+    },
+    "gps": {
+      "lat": 45.428258,
+      "lon": -84.252869
+    },
+    "place": {
+      "lat": 45.428258,
+      "lon": -84.252869,
+      "city": "Waverly Township",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "v3guYLd6Sa1Ph_nK"
+  },
+  {
+    "id": "2026-01-03-nzf-2088",
+    "source": "NZF_2088.jpeg",
+    "sourceHash": "hdx34_xrkiKZEaGU-gOh_B",
+    "width": 4032,
+    "height": 6048,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-01-03T18:22:14-05:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 40mm f/2",
+      "focalLength": 40,
+      "focalLength35mm": 40,
+      "aperture": 3.5,
+      "exposureTime": 0.016666666666666666,
+      "iso": 450
+    },
+    "gps": {
+      "lat": 42.4768,
+      "lon": -83.1506
+    },
+    "place": {
+      "lat": 42.4768,
+      "lon": -83.1506,
+      "city": "Royal Oak",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "7z9qdF7VaHHJ5xY0"
+  },
+  {
+    "id": "2026-01-03-nzf-2138",
+    "source": "NZF_2138.jpeg",
+    "sourceHash": "nLkkR7aph8XnHGljcKzKBu",
+    "width": 6048,
+    "height": 4032,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-01-03T18:58:01-05:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 40mm f/2",
+      "focalLength": 40,
+      "focalLength35mm": 40,
+      "aperture": 8,
+      "exposureTime": 0.03333333333333333,
+      "iso": 8000
+    },
+    "gps": {
+      "lat": 42.4768,
+      "lon": -83.1506
+    },
+    "place": {
+      "lat": 42.4768,
+      "lon": -83.1506,
+      "city": "Royal Oak",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "7z9qdF7VaHHJ5xY0"
+  },
+  {
+    "id": "2026-01-03-nzf-2174",
+    "source": "NZF_2174.jpeg",
+    "sourceHash": "xr2QMrs_m-LldY80bYvMp7",
+    "width": 4032,
+    "height": 6048,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#282828",
+    "takenAt": "2026-01-03T19:08:39-05:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 40mm f/2",
+      "focalLength": 40,
+      "focalLength35mm": 40,
+      "aperture": 8,
+      "exposureTime": 0.016666666666666666,
+      "iso": 12800
+    },
+    "gps": {
+      "lat": 42.4768,
+      "lon": -83.1506
+    },
+    "place": {
+      "lat": 42.4768,
+      "lon": -83.1506,
+      "city": "Royal Oak",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "7z9qdF7VaHHJ5xY0"
+  },
+  {
+    "id": "2026-08-05-nzf-4078",
+    "source": "NZF_4078.jpeg",
+    "sourceHash": "w7cYr9YaQPDjUofWBv9DBo",
+    "width": 6048,
+    "height": 4032,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#b8b8b8",
+    "takenAt": "2026-08-05T18:44:09-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 28-400mm f/4-8 VR",
+      "focalLength": 400,
+      "focalLength35mm": 400,
+      "aperture": 8,
+      "exposureTime": 0.004,
+      "iso": 160
+    },
+    "gps": {
+      "lat": 42.207794,
+      "lon": -83.356178
+    },
+    "place": {
+      "lat": 42.207794,
+      "lon": -83.356178,
+      "city": "Romulus",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "Or9j2rgi2obWqnTf"
+  },
+  {
+    "id": "2026-08-05-nzf-4088",
+    "source": "NZF_4088.jpeg",
+    "sourceHash": "hmnhtwGJZVbBmmp5izxQ_o",
+    "width": 6048,
+    "height": 4032,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#a8b8c8",
+    "takenAt": "2026-08-05T18:47:32-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 28-400mm f/4-8 VR",
+      "focalLength": 145,
+      "focalLength35mm": 145,
+      "aperture": 16,
+      "exposureTime": 0.002,
+      "iso": 560
+    },
+    "gps": {
+      "lat": 42.207794,
+      "lon": -83.356178
+    },
+    "place": {
+      "lat": 42.207794,
+      "lon": -83.356178,
+      "city": "Romulus",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "Or9j2rgi2obWqnTf"
+  },
+  {
+    "id": "2026-08-09-nzf-4160",
+    "source": "NZF_4160.jpeg",
+    "sourceHash": "RC_lxP9bHSJs1pBFc2gtnP",
+    "width": 4032,
+    "height": 6048,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-08-09T02:11:45-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 40mm f/2",
+      "focalLength": 40,
+      "focalLength35mm": 40,
+      "aperture": 5.6,
+      "exposureTime": 0.016666666666666666,
+      "iso": 800
+    },
+    "gps": {
+      "lat": 36.169642,
+      "lon": -115.141617
+    },
+    "place": {
+      "lat": 36.169642,
+      "lon": -115.141617,
+      "city": "Las Vegas",
+      "state": "Nevada",
+      "stateCode": "NV",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "Wk1nwQ6M_xOTkZsi"
+  },
+  {
+    "id": "2026-08-22-nzf-4282",
+    "source": "NZF_4282.jpeg",
+    "sourceHash": "hq1RyX1swiWbmcHPoJJzCh",
+    "width": 4032,
+    "height": 6048,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-08-22T00:58:08-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 28-400mm f/4-8 VR",
+      "focalLength": 400,
+      "focalLength35mm": 400,
+      "aperture": 8,
+      "exposureTime": 0.03333333333333333,
+      "iso": 8000
+    },
+    "gps": {
+      "lat": 42.329389,
+      "lon": -83.044933
+    },
+    "place": {
+      "lat": 42.329389,
+      "lon": -83.044933,
+      "city": "Detroit",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "kXUkijd7eKJ5aVy2"
+  },
+  {
+    "id": "2026-08-22-nzf-4352",
+    "source": "NZF_4352.jpeg",
+    "sourceHash": "6V6Z-346N0Hh1k6YsTOuWP",
+    "width": 4032,
+    "height": 6048,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-08-22T01:33:29-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 28-400mm f/4-8 VR",
+      "focalLength": 58,
+      "focalLength35mm": 58,
+      "aperture": 5.6,
+      "exposureTime": 0.25,
+      "iso": 140
+    },
+    "gps": {
+      "lat": 42.329389,
+      "lon": -83.044933
+    },
+    "place": {
+      "lat": 42.329389,
+      "lon": -83.044933,
+      "city": "Detroit",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "kXUkijd7eKJ5aVy2"
+  },
+  {
+    "id": "2026-08-22-nzf-4412",
+    "source": "NZF_4412.jpeg",
+    "sourceHash": "sECjBL-8S5-wXSAIn35BVt",
+    "width": 4032,
+    "height": 6048,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-08-22T01:48:25-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 28-400mm f/4-8 VR",
+      "focalLength": 84,
+      "focalLength35mm": 84,
+      "aperture": 6,
+      "exposureTime": 0.5,
+      "iso": 200
+    },
+    "gps": {
+      "lat": 42.329389,
+      "lon": -83.044933
+    },
+    "place": {
+      "lat": 42.329389,
+      "lon": -83.044933,
+      "city": "Detroit",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "kXUkijd7eKJ5aVy2"
+  },
+  {
+    "id": "2026-09-26-nzf-5878",
+    "source": "NZF_5878.jpeg",
+    "sourceHash": "OtHIIHz_0wtHoJCXuqe8xC",
+    "width": 6048,
+    "height": 4032,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-09-26T20:32:57-04:00",
+    "camera": {
+      "make": "NIKON CORPORATION",
+      "model": "NIKON Z f",
+      "lens": "NIKKOR Z 28-400mm f/4-8 VR",
+      "focalLength": 50,
+      "focalLength35mm": 50,
+      "aperture": 8,
+      "exposureTime": 0.125,
+      "iso": 720
+    },
+    "gps": {
+      "lat": 42.241442,
+      "lon": -83.613956
+    },
+    "place": {
+      "lat": 42.241442,
+      "lon": -83.613956,
+      "city": "Ypsilanti",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "gOjH4UtXC8oc5N9W"
+  },
+  {
+    "id": "2026-10-05-img-4353",
+    "source": "IMG_4353.jpeg",
+    "sourceHash": "wHGkQxuOuYo5Fn9v0hjEDc",
+    "width": 3744,
+    "height": 5616,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-10-05T22:59:49-04:00",
+    "camera": {
+      "make": "Canon",
+      "model": "Canon EOS 5D Mark II",
+      "focalLength": 38,
+      "aperture": 2.8,
+      "exposureTime": 0.03333333333333333,
+      "iso": 200
+    },
+    "gps": {
+      "lat": 42.242094,
+      "lon": -83.614511
+    },
+    "place": {
+      "lat": 42.242094,
+      "lon": -83.614511,
+      "city": "Ypsilanti",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "NhvNV_C-7uvuUMTs"
+  },
+  {
+    "id": "2026-10-05-img-4578",
+    "source": "IMG_4578.jpeg",
+    "sourceHash": "KnCgUkNQ90wrq2sAzK4aH6",
+    "width": 5616,
+    "height": 3744,
+    "widths": [
+      480,
+      960,
+      1600,
+      2400
+    ],
+    "color": "#080808",
+    "takenAt": "2026-10-05T23:27:09-04:00",
+    "camera": {
+      "make": "Canon",
+      "model": "Canon EOS 5D Mark II",
+      "focalLength": 48,
+      "aperture": 3.2,
+      "exposureTime": 0.025,
+      "iso": 2000
+    },
+    "gps": {
+      "lat": 42.241142,
+      "lon": -83.617383
+    },
+    "place": {
+      "lat": 42.241142,
+      "lon": -83.617383,
+      "city": "Ypsilanti",
+      "state": "Michigan",
+      "stateCode": "MI",
+      "country": "United States",
+      "countryCode": "US"
+    },
+    "map": "MFelglrxehwRA7c-"
+  }
+]

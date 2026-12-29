@@ -1,0 +1,590 @@
+---
+// Permalink for one photo: the photo, when and where it was taken, and the
+// camera settings. The grid links here, with a view transition between them.
+import type { GetStaticPaths } from 'astro';
+import PhotoImage from '../../components/photos/PhotoImage.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import Base from '../../layouts/Base.astro';
+import {
+  cameraName,
+  cityPath,
+  exposureSettings,
+  formatDate,
+  formatOffset,
+  formatTime,
+  fallbackUrl,
+  getPhotos,
+  type Photo,
+  photoPath,
+} from '../../lib/photos';
+
+export const getStaticPaths = (() => {
+  const photos = getPhotos();
+  return photos.map((photo, i) => ({
+    params: { id: photo.id },
+    // Same order as the grid (newest first): previous is to the left, next to the right.
+    props: { photo, previous: photos[i - 1], next: photos[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  photo: Photo;
+  previous?: Photo;
+  next?: Photo;
+}
+
+const { photo, previous, next } = Astro.props;
+const { camera, takenAt, city, region, map } = photo;
+const heading = photo.title ?? (takenAt ? formatDate(takenAt) : 'Photo');
+const settings = exposureSettings(camera);
+const offset = takenAt && formatOffset(takenAt);
+---
+
+<Base wide bare title={heading} description={photo.alt} image={fallbackUrl(photo)} imageAlt={photo.alt}>
+  <article class="photo-page">
+    <a class="back ui-text" href="/photos/" data-back>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5"></path></svg>
+      Back
+    </a>
+    <div class="theme">
+      <ThemeToggle />
+    </div>
+    <figure class="photo">
+      <button type="button" class="expand" aria-label="View photo full screen" data-expand>
+        <PhotoImage photo={photo} sizes="(min-width: 64rem) calc(100vw - 24rem), 100vw" priority />
+      </button>
+
+      <nav class="step" aria-label="Previous and next photo">
+        {
+          previous && (
+            <a class="prev" href={photoPath(previous)} rel="prev" data-key="ArrowLeft">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+                <path d="M15 5 8 12l7 7" />
+              </svg>
+              <span class="visually-hidden">Previous photo</span>
+            </a>
+          )
+        }
+        {
+          next && (
+            <a class="next" href={photoPath(next)} rel="next" data-key="ArrowRight">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+              <span class="visually-hidden">Next photo</span>
+            </a>
+          )
+        }
+      </nav>
+    </figure>
+
+    <aside class="details">
+      <h1>{heading}</h1>
+
+      <dl class="ui-text">
+        {
+          takenAt && (
+            <div>
+              <dt>Taken</dt>
+              <dd>
+                <time datetime={takenAt}>
+                  {photo.title && <>{formatDate(takenAt)}, </>}
+                  {formatTime(takenAt)}
+                </time>
+                {offset && <span class="faint"> {offset}</span>}
+              </dd>
+            </div>
+          )
+        }
+        {
+          city && (
+            <div>
+              <dt>Place</dt>
+              <dd>
+                <a href={cityPath(city)}>{city}</a>
+                {region && <span class="region faint">{region}</span>}
+              </dd>
+            </div>
+          )
+        }
+        {
+          cameraName(camera) && (
+            <div>
+              <dt>Camera</dt>
+              <dd>{cameraName(camera)}</dd>
+            </div>
+          )
+        }
+        {
+          camera.lens && (
+            <div>
+              <dt>Lens</dt>
+              <dd>{camera.lens}</dd>
+            </div>
+          )
+        }
+      </dl>
+
+      {
+        settings.length > 0 && (
+          <dl class="settings ui-text" aria-label="Exposure settings">
+            {settings.map((s) => (
+              <div>
+                <dt>{s.label}</dt>
+                <dd>
+                  {s.value}
+                  {s.note && <span class="faint"> ({s.note})</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+
+      {
+        map && (
+          <figure class="mini-map">
+            {/* Rendered by the import script; CSS shows the one for the current theme. */}
+            <div class="map">
+              {(['light', 'dark'] as const).map((theme) => (
+                <img
+                  class={theme}
+                  src={map[theme]}
+                  alt={`Map showing where this photo was taken${city ? `, in ${city}` : ''}`}
+                  width="1000"
+                  height="192"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ))}
+            </div>
+            <figcaption>
+              <a href="https://openfreemap.org">OpenFreeMap</a>
+              <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>
+              Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+            </figcaption>
+          </figure>
+        )
+      }
+    </aside>
+  </article>
+
+  <dialog class="lightbox" aria-label="Full-screen photo">
+    <PhotoImage photo={photo} sizes="100vw" transition={false} />
+    <button type="button" class="close" aria-label="Close full screen" data-close>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </button>
+  </dialog>
+</Base>
+
+<script>
+  import { wireBackLink } from '../../scripts/photo-return';
+
+  const back = document.querySelector<HTMLAnchorElement>('[data-back]')!;
+  wireBackLink(back);
+
+  // Full-screen view: the photo opens a modal <dialog>; Esc, the X, or a click
+  // on the photo or the black around it closes it. The X shows while the mouse moves.
+  const lightbox = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const expand = document.querySelector<HTMLButtonElement>('[data-expand]')!;
+  const pageImg = expand.querySelector('img')!;
+  const fullImg = lightbox.querySelector('img')!;
+  const transitionName = pageImg.style.viewTransitionName;
+
+  let idle: ReturnType<typeof setTimeout>;
+  const showControls = () => {
+    lightbox.classList.add('controls');
+    clearTimeout(idle);
+    idle = setTimeout(() => lightbox.classList.remove('controls'), 2000);
+  };
+
+  // The photo morphs between its place on the page and full screen: the page
+  // photo's view-transition-name moves to whichever image is showing.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const morph = (update: () => void) => {
+    if (!document.startViewTransition || reducedMotion.matches) return update();
+    document.startViewTransition(update);
+  };
+
+  // Start loading the full-size image as soon as it's likely to be wanted, so
+  // the transition doesn't animate into an empty frame.
+  const preload = () => {
+    fullImg.loading = 'eager';
+  };
+  expand.addEventListener('pointerenter', preload, { once: true });
+  expand.addEventListener('focus', preload, { once: true });
+
+  const open = async () => {
+    preload();
+    // Usually instant (preloaded on hover); on a slow connection, show it's working.
+    expand.style.cursor = 'progress';
+    await Promise.race([fullImg.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+    expand.style.cursor = '';
+    morph(() => {
+      pageImg.style.viewTransitionName = 'none';
+      fullImg.style.viewTransitionName = transitionName;
+      lightbox.showModal();
+    });
+    showControls();
+  };
+
+  const close = () =>
+    morph(() => {
+      fullImg.style.viewTransitionName = 'none';
+      pageImg.style.viewTransitionName = transitionName;
+      lightbox.close();
+    });
+
+  expand.addEventListener('click', open);
+  lightbox.querySelector('[data-close]')!.addEventListener('click', close);
+  // Esc would close the dialog instantly; animate it like the other ways out.
+  lightbox.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    close();
+  });
+  // A click on the photo or the black around it closes too (the X handles itself).
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox || e.target === fullImg) close();
+  });
+  lightbox.addEventListener('pointermove', showControls);
+
+  // Previous/next buttons sit at the figure's edges. When they'd cover the
+  // photo (usually a landscape one filling the width), hide them until the
+  // mouse is over the photo; see [data-overlap] in the styles.
+  const figure = document.querySelector<HTMLElement>('figure.photo')!;
+  const checkOverlap = () => {
+    const img = figure.querySelector('img')!.getBoundingClientRect();
+    const covered = [...figure.querySelectorAll('.step a')].some((a) => {
+      const r = a.getBoundingClientRect();
+      return r.left < img.right && r.right > img.left;
+    });
+    figure.toggleAttribute('data-overlap', covered);
+  };
+  new ResizeObserver(checkOverlap).observe(figure);
+
+  // ←/→ step through photos, Esc goes back (unless the full-screen view is open).
+  document.addEventListener('keydown', (e) => {
+    if (lightbox.open) return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable]')) return;
+    if (e.key === 'Escape') back.click();
+    else document.querySelector<HTMLAnchorElement>(`.step a[data-key="${e.key}"]`)?.click();
+  });
+</script>
+
+<style>
+  /* The page has no top bar; Back sits in the top-left corner instead. */
+  .back {
+    position: absolute;
+    top: var(--space-s);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--ink);
+  }
+
+  .back svg {
+    stroke-width: 1.6;
+  }
+
+  /* Top-right corner, level with Back. */
+  .theme {
+    position: absolute;
+    top: calc(var(--space-s) - 0.4rem);
+    right: 0;
+    z-index: 1;
+  }
+
+  .photo-page {
+    --photo-margin: var(--space-xl);
+    position: relative;
+    display: grid;
+    /* The photo's own padding spaces it from the details below. */
+    column-gap: var(--space-l);
+    /* Phones scroll as usual; leave room at the end (the layout adds none). */
+    padding-bottom: var(--space-xl);
+  }
+
+  /* Equal room above and below the photo. */
+  .photo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding-block: var(--photo-margin);
+  }
+
+  .photo :global(img) {
+    width: auto;
+    height: auto;
+    max-height: calc(100dvh - 2 * var(--photo-margin));
+    border-radius: 2px;
+  }
+
+  /* Sized to the photo, so its focus ring (e.g. after closing full screen
+     with the keyboard) hugs the image. */
+  .expand {
+    display: grid;
+    width: fit-content;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  /* Full-screen view: black regardless of theme, photo fit to the window. */
+  .lightbox {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: #000;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    place-items: center;
+    animation: fade-in 200ms ease;
+  }
+
+  .lightbox::backdrop {
+    background: #000;
+  }
+
+  .lightbox :global(img) {
+    cursor: zoom-out;
+    width: auto;
+    max-width: 100vw;
+    height: auto;
+    max-height: 100dvh;
+    object-fit: contain;
+  }
+
+  /* Round icon buttons: previous/next over the photo, and the full-screen X. */
+  .step a,
+  .close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+  }
+
+  .step svg,
+  .close svg {
+    stroke-width: 2;
+  }
+
+  .close {
+    position: fixed;
+    top: var(--space-s);
+    right: var(--space-s);
+    border: 0;
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
+    cursor: pointer;
+    opacity: 0;
+    transition:
+      opacity 200ms ease,
+      background-color 150ms ease;
+  }
+
+  .lightbox.controls .close,
+  .close:hover,
+  .close:focus-visible {
+    opacity: 1;
+  }
+
+  .close:hover {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  :global(html:has(dialog.lightbox[open])) {
+    overflow: hidden;
+  }
+
+  /* Open/close morph: a little slower and softer than the default crossfade. */
+  :global(::view-transition-group(*)) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Previous/next: round buttons over the photo's edges. */
+  /* An overlay on the figure, so it doesn't take a grid row and push the
+     photo off-centre. */
+  .step {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .step a {
+    pointer-events: auto;
+    position: absolute;
+    top: 50%;
+    background: color-mix(in srgb, var(--paper) 72%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: var(--ink);
+    translate: 0 -50%;
+    opacity: var(--step-opacity, 0.75);
+    transition:
+      opacity 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .step a:hover,
+  .step a:focus-visible {
+    background: var(--paper);
+    opacity: 1;
+  }
+
+  /* Over the photo itself: only while the mouse is on it (or keyboard focus). */
+  .photo[data-overlap]:not(:hover) {
+    --step-opacity: 0;
+  }
+
+  .prev {
+    left: var(--space-s);
+  }
+
+  .next {
+    right: var(--space-s);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  dl {
+    display: grid;
+    gap: var(--space-xs);
+    margin-top: var(--space-m);
+  }
+
+  dt {
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-style: italic;
+  }
+
+  .faint {
+    color: var(--ink-faint);
+  }
+
+  .region {
+    display: block;
+    margin-top: 1px;
+  }
+
+  /* Exposure settings: a compact single column, each label beside its
+     value, at ~70% of the size of the details above. */
+  .settings {
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-3xs) var(--space-s);
+    font-size: calc(var(--step--1) * 0.7);
+  }
+
+  .settings > div {
+    display: contents;
+  }
+
+  .mini-map {
+    margin-top: var(--space-m);
+  }
+
+  .map {
+    position: relative;
+    height: 12rem;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+  }
+
+  /* Centred on the photo's location, so cropping the sides keeps it in view. */
+  .map img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .map .light {
+    display: var(--light-only);
+  }
+
+  .map .dark {
+    display: var(--dark-only);
+  }
+
+  /* The marker, drawn here so it follows the theme's colors. */
+  .map::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    translate: -50% -50%;
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .mini-map figcaption {
+    margin-top: var(--space-3xs);
+    color: var(--ink-faint);
+    font-family: var(--font-ui);
+    font-size: var(--step--2);
+  }
+
+  /* Wide screens: the page is exactly one window tall and never scrolls. The
+     photo is centred in its column, so a height-limited (portrait) photo has
+     equal room above and below; if the details don't fit a short window, they
+     scroll within their own column. */
+  @media (min-width: 64rem) {
+    .photo-page {
+      --photo-margin: var(--space-l);
+      grid-template-columns: 1fr 15rem;
+      height: 100dvh;
+      padding-bottom: 0;
+    }
+
+    .photo {
+      height: 100dvh;
+    }
+
+    /* Starts below the theme toggle, so scrolled details never slide under it. */
+    .details {
+      max-height: calc(100dvh - var(--space-xl));
+      margin-top: var(--space-xl);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: var(--photo-margin);
+    }
+  }
+
+  /* On touch screens there's no hover, so keep the controls fully visible. */
+  @media (hover: none) {
+    .step a,
+    .close {
+      opacity: 1;
+    }
+  }
+</style>

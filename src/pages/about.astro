@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadResume } from '../lib/resume';
+
+const { basics } = loadResume();
+
+const bio =
+  'I studied Computer Science at Western Michigan University. Outside of work I spend time on ' +
+  'programming, 3D printing, photography, and electronics projects.';
+---
+
+<Base navOnly title="About">
+  <section class="intro">
+    <h1 class="display">{basics.name}</h1>
+    <p class="bio">{bio}</p>
+  </section>
+
+  <section class="labeled" aria-labelledby="elsewhere">
+    <h2 class="label" id="elsewhere">Elsewhere</h2>
+    <dl class="contact ui-text">
+      <div>
+        <dt>Email</dt>
+        <dd><a href={`mailto:${basics.email}`}>{basics.email}</a></dd>
+      </div>
+      {
+        basics.profiles.map((p) => (
+          <div>
+            <dt>{p.network}</dt>
+            <dd>
+              <a href={p.url}>{p.username}</a>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    max-width: var(--measure);
+    padding-block: var(--space-l) var(--space-m);
+  }
+
+  .lede {
+    margin-top: var(--space-m);
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.35;
+  }
+
+  .bio {
+    margin-top: var(--space-s);
+    color: var(--ink-muted);
+  }
+
+  .contact {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .contact div {
+    display: flex;
+    gap: var(--space-s);
+  }
+
+  .contact dt {
+    min-width: 5rem;
+    color: var(--ink-faint);
+  }
+
+  .contact a {
+    color: var(--accent-ink);
+  }
+</style>

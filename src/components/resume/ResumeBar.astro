@@ -1,0 +1,181 @@
+---
+import SiteNav from '../SiteNav.astro';
+import ThemeToggle from '../ThemeToggle.astro';
+
+// Compact resume header that slides in once the masthead's name scrolls out of
+// view, and stays pinned to the top. Hidden (and inert) until then, and in print.
+interface Props {
+  name: string;
+  headline: string;
+  email: string;
+  profiles: { network: string; url: string }[];
+}
+
+const { name, headline, email, profiles } = Astro.props;
+---
+
+<resume-bar class="resume-bar" inert>
+  <div class="inner">
+    <a class="name" href="#main">
+      {name}
+      <span class="headline ui-text">{headline}</span>
+    </a>
+    <ul class="links ui-text" role="list">
+      <li class="contact"><a href={`mailto:${email}`}>Email</a></li>
+      {
+        profiles.map((p) => (
+          <li class="contact">
+            <a href={p.url}>{p.network}</a>
+          </li>
+        ))
+      }
+      <li><a class="pdf" href="/JackLewisResume.pdf" download>PDF</a></li>
+    </ul>
+    {/* Distinct label: the page header has a "Site" nav too. */}
+    <SiteNav label="Site (pinned)" />
+    <ThemeToggle />
+  </div>
+</resume-bar>
+
+<script>
+  class ResumeBar extends HTMLElement {
+    #trigger?: Element | null;
+    #frame = 0;
+    #controller = new AbortController();
+
+    connectedCallback() {
+      this.#trigger = document.querySelector('[data-resume-bar-trigger]');
+      if (!this.#trigger) return;
+
+      // Re-check on every scroll/resize frame rather than relying on
+      // IntersectionObserver, which only reports changes and can miss
+      // the trigger point when the scrollbar is dragged quickly.
+      const schedule = () => {
+        if (!this.#frame) this.#frame = requestAnimationFrame(this.#update);
+      };
+      const { signal } = this.#controller;
+      addEventListener('scroll', schedule, { passive: true, signal });
+      addEventListener('resize', schedule, { passive: true, signal });
+      this.#update();
+    }
+
+    disconnectedCallback() {
+      this.#controller.abort();
+      cancelAnimationFrame(this.#frame);
+    }
+
+    /** Shows the bar once the trigger has scrolled up underneath it. */
+    #update = () => {
+      this.#frame = 0;
+      const show = this.#trigger!.getBoundingClientRect().bottom <= this.offsetHeight;
+      if (show === this.hasAttribute('data-visible')) return;
+      this.toggleAttribute('data-visible', show);
+      this.inert = !show;
+    };
+  }
+  customElements.define('resume-bar', ResumeBar);
+</script>
+
+<style>
+  .resume-bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: block;
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    transform: translateY(-100%);
+    opacity: 0;
+    transition:
+      transform 250ms ease,
+      opacity 250ms ease;
+  }
+
+  .resume-bar[data-visible] {
+    transform: none;
+    opacity: 1;
+  }
+
+  .inner {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-m);
+    /* Same width as the site header, so the nav lines up with it. */
+    width: min(100% - 2 * var(--gutter), var(--wide-width));
+    margin-inline: auto;
+    padding-block: var(--space-xs);
+  }
+
+  .name {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .headline {
+    margin-left: var(--space-xs);
+    color: var(--ink-muted);
+    letter-spacing: 0;
+  }
+
+  .links {
+    display: flex;
+    gap: var(--space-m);
+  }
+
+  .links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    color: var(--accent-ink);
+  }
+
+  /* Same spacing as the site header, so the nav lines up with it. */
+  .inner > :global(theme-toggle) {
+    align-self: center;
+  }
+
+  .inner > :global(nav) {
+    padding-left: var(--space-m);
+    border-left: 1px solid var(--rule);
+  }
+
+  /* Drop items as the bar narrows, least useful first. */
+  @media (max-width: 64rem) {
+    .headline {
+      display: none;
+    }
+  }
+
+  .links .pdf {
+    color: var(--accent-ink);
+  }
+
+  @media (max-width: 60rem) {
+    .contact {
+      display: none;
+    }
+  }
+
+  /* Phones: name, PDF and the theme toggle; the full nav is at the top. */
+  @media (max-width: 30rem) {
+    .inner {
+      gap: var(--space-s);
+    }
+
+    .inner > :global(nav) {
+      display: none;
+    }
+  }
+
+  @media print {
+    .resume-bar {
+      display: none;
+    }
+  }
+</style>

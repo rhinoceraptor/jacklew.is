@@ -1,0 +1,40 @@
+---
+import PhotoMap from '../../components/photos/PhotoMap.astro';
+import PhotosHeader from '../../components/photos/PhotosHeader.astro';
+import Base from '../../layouts/Base.astro';
+import { fallbackUrl, getPhotos } from '../../lib/photos';
+
+const photos = getPhotos();
+const located = photos.filter((p) => p.location);
+---
+
+<Base
+  wide
+  title="Photo map"
+  description="Where Jack Lewis's photos were taken."
+  image={fallbackUrl(photos[0])}
+  imageAlt={photos[0].alt}
+>
+  <PhotosHeader view="map" />
+  {
+    located.length > 0 ? (
+      <>
+        <PhotoMap photos={located} label="Map of photo locations" height="min(75vh, 48rem)" />
+        {located.length < photos.length && (
+          <p class="note ui-text">
+            {located.length} of {photos.length} photos have a location.
+          </p>
+        )}
+      </>
+    ) : (
+      <p class="note ui-text">No photos have a location yet.</p>
+    )
+  }
+</Base>
+
+<style>
+  .note {
+    margin-top: var(--space-s);
+    color: var(--ink-muted);
+  }
+</style>

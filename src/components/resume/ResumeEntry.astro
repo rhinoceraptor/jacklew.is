@@ -1,0 +1,89 @@
+---
+// Heading for a resume entry (a role or a degree): "Title, Organization" with
+// the dates and place on a line below. Shared so both read and print alike.
+import { formatPeriod, periodDatetime } from '../../lib/resume';
+
+interface Props {
+  title: string;
+  organization: string;
+  /** Shown small after the organization, e.g. a staffing agency: "via X". */
+  via?: string;
+  start: string;
+  /** Omit for something current. */
+  end?: string;
+  location: string;
+}
+
+const { title, organization, via, start, end, location } = Astro.props;
+---
+
+<header class="entry-head">
+  <h3>
+    <span class="title">{title}</span><span class="organization"
+      >, {organization}{via && <span class="via"> via {via}</span>}</span
+    >
+  </h3>
+  <p class="meta ui-text">
+    <span class="dates">
+      <time datetime={periodDatetime(start)}>{formatPeriod(start)}</time>
+      {/* Explicit spaces: line breaks around a bare "–" get collapsed. */}
+      {' – '}
+      {end ? <time datetime={periodDatetime(end)}>{formatPeriod(end)}</time> : 'Present'}
+    </span>
+    <span class="location">{location}</span>
+  </p>
+</header>
+
+<style>
+  .entry-head {
+    display: grid;
+    gap: var(--space-3xs);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+  }
+
+  .organization {
+    color: var(--ink-muted);
+  }
+
+  .via {
+    font-size: 0.8em;
+  }
+
+  /* Dates and place separated by space alone: the dates already use a dash. */
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.25em;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dates {
+    white-space: nowrap;
+  }
+
+  /* Place matters less than dates to most readers; a step smaller. */
+  .location {
+    font-size: 0.88em;
+  }
+
+  @media print {
+    .entry-head {
+      gap: 0.1em;
+    }
+
+    /* Small and quiet on paper. */
+    .meta {
+      color: var(--ink-faint);
+      font-size: 7.5pt;
+      line-height: 1.2;
+    }
+  }
+</style>

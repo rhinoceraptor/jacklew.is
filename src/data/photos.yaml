@@ -1,0 +1,98 @@
+# Hand-edited details for each photo, keyed by id (see photos.generated.json).
+# Every field is optional:
+#   title     shown on the photo page
+#   alt       alt text; describe what's in the photo
+#   city      e.g. "Ann Arbor, MI"; photos are grouped and tagged by this.
+#             Leave blank to use the place looked up from the photo's location.
+#   location  { lat, lon } to set or override (e.g. coarsen) the camera's GPS;
+#             the import script looks up the city for it
+#   hidden    true to leave a photo out of the site
+
+2018-05-27-img-0680:
+  title: ""
+  alt: ""
+  city: ""
+2018-05-27-img-0687:
+  title: ""
+  alt: ""
+  city: ""
+2018-05-27-img-0698:
+  title: ""
+  alt: ""
+  city: ""
+2018-05-27-img-0786:
+  title: ""
+  alt: ""
+  city: ""
+2022-11-21-img-0886:
+  title: ""
+  alt: ""
+  city: ""
+2022-11-21-img-0893:
+  title: ""
+  alt: ""
+  city: ""
+2022-11-21-img-0916:
+  title: ""
+  alt: ""
+  city: ""
+2025-09-01-nzf-0810:
+  title: ""
+  alt: ""
+  city: ""
+2025-09-02-nzf-0855:
+  title: ""
+  alt: ""
+  city: ""
+2025-09-02-nzf-1014:
+  title: ""
+  alt: ""
+  city: ""
+2026-01-03-nzf-2088:
+  title: ""
+  alt: ""
+  city: ""
+2026-01-03-nzf-2138:
+  title: ""
+  alt: ""
+  city: ""
+2026-01-03-nzf-2174:
+  title: ""
+  alt: ""
+  city: ""
+2026-08-05-nzf-4078:
+  title: ""
+  alt: ""
+  city: ""
+2026-08-05-nzf-4088:
+  title: ""
+  alt: ""
+  city: ""
+2026-08-09-nzf-4160:
+  title: ""
+  alt: ""
+  city: ""
+2026-08-22-nzf-4282:
+  title: ""
+  alt: ""
+  city: ""
+2026-08-22-nzf-4352:
+  title: ""
+  alt: ""
+  city: ""
+2026-08-22-nzf-4412:
+  title: ""
+  alt: ""
+  city: ""
+2026-09-26-nzf-5878:
+  title: ""
+  alt: ""
+  city: ""
+2026-10-05-img-4353:
+  title: ""
+  alt: ""
+  city: ""
+2026-10-05-img-4578:
+  title: ""
+  alt: ""
+  city: ""

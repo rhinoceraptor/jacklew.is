@@ -1,0 +1,84 @@
+---
+// Bottom bar: name and year, plus the feed and profile links. Add links to
+// `links` below.
+import { loadResume } from '../lib/resume';
+
+const { basics } = loadResume();
+const links = [
+  ...basics.profiles.map((p) => ({ href: p.url, label: p.network })),
+  { href: `mailto:${basics.email}`, label: 'Email' },
+];
+---
+
+<footer class="site-footer ui-text">
+  <p class="name">© {new Date().getFullYear()} {basics.name}</p>
+  <ul role="list">
+    <li>
+      <a class="feed" href="/feed.xml" type="application/atom+xml">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 16 16" width="13" height="13">
+          <circle cx="3.5" cy="12.5" r="1.5"></circle>
+          <path d="M2 7.5A6.5 6.5 0 0 1 8.5 14M2 2.5A11.5 11.5 0 0 1 13.5 14"></path>
+        </svg>
+        RSS
+      </a>
+    </li>
+    {
+      links.map((l) => (
+        <li>
+          <a href={l.href}>{l.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    width: min(100% - 2 * var(--gutter), var(--wide-width));
+    margin-inline: auto;
+    padding-block: var(--space-l);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-faint);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-m);
+  }
+
+  a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--accent-ink);
+  }
+
+  .feed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .feed svg {
+    stroke-width: 1.8;
+  }
+
+  .feed circle {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  @media print {
+    .site-footer {
+      display: none;
+    }
+  }
+</style>

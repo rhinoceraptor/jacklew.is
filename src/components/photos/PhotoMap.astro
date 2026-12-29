@@ -1,0 +1,260 @@
+---
+// Interactive MapLibre map of photo locations, with OpenFreeMap tiles (free, no key)
+// that follow the site's light/dark theme: grouped markers, popups linking to photos.
+// MapLibre (~1 MB) is only downloaded once the map scrolls into view. Photo pages
+// show a pre-rendered map image instead (see scripts/import-photos.mjs).
+import { imageUrl, type Photo, photoPath, widthAtLeast } from '../../lib/photos';
+
+interface Props {
+  photos: Photo[];
+  label: string;
+  /** CSS height, e.g. "12rem". */
+  height: string;
+}
+
+const { photos, label, height } = Astro.props;
+const points = photos
+  .filter((p) => p.location)
+  .map((p) => ({
+    id: p.id,
+    lon: p.location!.lon,
+    lat: p.location!.lat,
+    url: photoPath(p),
+    thumb: imageUrl(p, widthAtLeast(p, 480)),
+    alt: p.alt,
+    label: p.title ?? p.city ?? '',
+  }));
+---
+
+<photo-map data-points={JSON.stringify(points)} style={`height: ${height}`}>
+  <div class="canvas" role="region" aria-label={label}></div>
+</photo-map>
+
+<script>
+  import 'maplibre-gl/dist/maplibre-gl.css';
+  // MapLibre finds its worker next to its own file, which bundling breaks;
+  // emit the worker as an asset and point MapLibre at it.
+  import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+
+  interface Point {
+    id: string;
+    lon: number;
+    lat: number;
+    url: string;
+    thumb: string;
+    alt: string;
+    label: string;
+  }
+
+  import { currentTheme, onThemeChange, type Theme } from '../../scripts/theme';
+
+  const STYLES: Record<Theme, string> = {
+    light: 'https://tiles.openfreemap.org/styles/positron',
+    dark: 'https://tiles.openfreemap.org/styles/dark',
+  };
+
+  class PhotoMap extends HTMLElement {
+    #observer?: IntersectionObserver;
+
+    connectedCallback() {
+      this.#observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            this.#observer?.disconnect();
+            this.#init();
+          }
+        },
+        { rootMargin: '200px' },
+      );
+      this.#observer.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.#observer?.disconnect();
+    }
+
+    async #init() {
+      const { Map, NavigationControl, Popup, LngLatBounds, setWorkerUrl } = await import('maplibre-gl');
+      setWorkerUrl(workerUrl);
+      const points: Point[] = JSON.parse(this.dataset.points ?? '[]');
+      if (points.length === 0) return;
+
+      const map = new Map({
+        container: this.querySelector<HTMLElement>('.canvas')!,
+        style: STYLES[currentTheme()],
+        center: [points[0].lon, points[0].lat],
+        zoom: 2,
+        attributionControl: { compact: true },
+        cooperativeGestures: true,
+      });
+
+      map.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+      if (points.length > 1) {
+        const bounds = new LngLatBounds();
+        for (const p of points) bounds.extend([p.lon, p.lat]);
+        map.fitBounds(bounds, { padding: 60, maxZoom: 12, animate: false });
+      }
+
+      // Swapping the style drops our sources and layers; style.load re-adds them
+      // with the new theme's colors.
+      onThemeChange((theme) => map.setStyle(STYLES[theme]));
+
+      map.on('style.load', () => {
+        const accent = themeColor(this, '--accent');
+        const paper = themeColor(this, '--paper');
+
+        map.addSource('photos', {
+          type: 'geojson',
+          data: {
+            type: 'FeatureCollection',
+            features: points.map((p) => ({
+              type: 'Feature',
+              geometry: { type: 'Point', coordinates: [p.lon, p.lat] },
+              properties: { id: p.id },
+            })),
+          },
+          cluster: true,
+          clusterRadius: 48,
+          clusterMaxZoom: 14,
+        });
+
+        map.addLayer({
+          id: 'clusters',
+          type: 'circle',
+          source: 'photos',
+          filter: ['has', 'point_count'],
+          paint: {
+            'circle-color': accent,
+            'circle-radius': ['step', ['get', 'point_count'], 16, 10, 21, 50, 27],
+            'circle-stroke-width': 2,
+            'circle-stroke-color': paper,
+          },
+        });
+        map.addLayer({
+          id: 'cluster-count',
+          type: 'symbol',
+          source: 'photos',
+          filter: ['has', 'point_count'],
+          layout: {
+            'text-field': ['get', 'point_count_abbreviated'],
+            // Must be a font the tile server hosts; MapLibre's default isn't on OpenFreeMap.
+            'text-font': ['Noto Sans Bold'],
+            'text-size': 12,
+          },
+          paint: { 'text-color': paper },
+        });
+        map.addLayer({
+          id: 'photo',
+          type: 'circle',
+          source: 'photos',
+          filter: ['!', ['has', 'point_count']],
+          paint: {
+            'circle-color': accent,
+            'circle-radius': 6,
+            'circle-stroke-width': 2,
+            'circle-stroke-color': paper,
+          },
+        });
+      });
+
+      const byId = new globalThis.Map(points.map((p) => [p.id, p]));
+
+      map.on('click', 'clusters', async (e) => {
+        const feature = e.features?.[0];
+        if (!feature || feature.geometry.type !== 'Point') return;
+        const source = map.getSource<import('maplibre-gl').GeoJSONSource>('photos')!;
+        const zoom = await source.getClusterExpansionZoom(feature.properties.cluster_id);
+        map.easeTo({ center: feature.geometry.coordinates as [number, number], zoom });
+      });
+
+      map.on('click', 'photo', (e) => {
+        const feature = e.features?.[0];
+        const point = feature && byId.get(feature.properties.id);
+        if (!point) return;
+        new Popup({ offset: 12, maxWidth: '240px', className: 'photo-popup' })
+          .setLngLat([point.lon, point.lat])
+          .setDOMContent(popupContent(point))
+          .addTo(map);
+      });
+
+      for (const layer of ['clusters', 'photo']) {
+        map.on('mouseenter', layer, () => (map.getCanvas().style.cursor = 'pointer'));
+        map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
+      }
+    }
+  }
+
+  /** A color token's value in the current theme (as rgb()), for MapLibre. */
+  function themeColor(within: HTMLElement, token: string): string {
+    // Tokens are light-dark() pairs, which only resolve once applied to an element.
+    const probe = document.createElement('span');
+    probe.style.color = `var(${token})`;
+    within.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }
+
+  function popupContent(point: Point): HTMLElement {
+    const link = document.createElement('a');
+    link.className = 'ui-text';
+    link.href = point.url;
+    const img = document.createElement('img');
+    img.src = point.thumb;
+    img.alt = point.alt;
+    link.append(img);
+    if (point.label) {
+      const caption = document.createElement('span');
+      caption.textContent = point.label;
+      link.append(caption);
+    }
+    return link;
+  }
+
+  customElements.define('photo-map', PhotoMap);
+</script>
+
+<style>
+  photo-map {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+  }
+
+  .canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Popups are created by MapLibre outside this component's scope. */
+  :global(.photo-popup .maplibregl-popup-content) {
+    padding: var(--space-3xs);
+    border-radius: var(--radius);
+    background: var(--paper);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  }
+
+  :global(.photo-popup a) {
+    display: grid;
+    gap: var(--space-3xs);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  :global(.photo-popup img) {
+    width: 100%;
+    max-height: 10rem;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+
+  :global(.photo-popup span) {
+    padding: 0 var(--space-3xs) var(--space-3xs);
+  }
+
+  :global(.photo-popup .maplibregl-popup-tip) {
+    border-top-color: var(--paper);
+  }
+</style>

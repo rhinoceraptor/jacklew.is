@@ -1,0 +1,19 @@
+---
+import PhotoGrid from '../../components/photos/PhotoGrid.astro';
+import PhotosHeader from '../../components/photos/PhotosHeader.astro';
+import Base from '../../layouts/Base.astro';
+import { fallbackUrl, getPhotos } from '../../lib/photos';
+
+const photos = getPhotos();
+---
+
+<Base
+  wide
+  title="Photos"
+  description="Photography by Jack Lewis."
+  image={fallbackUrl(photos[0])}
+  imageAlt={photos[0].alt}
+>
+  <PhotosHeader view="grid" />
+  <PhotoGrid photos={photos} />
+</Base>

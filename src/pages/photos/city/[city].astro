@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+import PhotoGrid from '../../../components/photos/PhotoGrid.astro';
+import PhotosHeader from '../../../components/photos/PhotosHeader.astro';
+import Base from '../../../layouts/Base.astro';
+import { citySlug, fallbackUrl, getCities, getPhotos } from '../../../lib/photos';
+
+export const getStaticPaths = (() =>
+  getCities().map(({ city }) => ({
+    params: { city: citySlug(city) },
+    props: { city },
+  }))) satisfies GetStaticPaths;
+
+const { city } = Astro.props;
+const photos = getPhotos().filter((p) => p.city === city);
+---
+
+<Base
+  wide
+  title={`Photos in ${city}`}
+  description={`Photography by Jack Lewis in ${city}.`}
+  image={fallbackUrl(photos[0])}
+  imageAlt={photos[0].alt}
+>
+  <PhotosHeader view="grid" city={city} />
+  <PhotoGrid photos={photos} />
+</Base>
