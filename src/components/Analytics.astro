@@ -6,18 +6,16 @@ import { PUBLIC_GA_MEASUREMENT_ID as id } from 'astro:env/client';
 const enabled = import.meta.env.PROD && Boolean(id);
 ---
 
-{
-  enabled && (
-    <>
-      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
-      <script is:inline define:vars={{ id }}>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() {
-          dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
-        gtag('config', id);
-      </script>
-    </>
-  )
-}
+{enabled && (
+  <>
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${id}`} />
+    <script is:inline define:vars={{ id }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+      gtag('config', id);
+    </script>
+  </>
+)}

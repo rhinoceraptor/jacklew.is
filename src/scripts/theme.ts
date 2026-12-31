@@ -16,7 +16,9 @@ export function setTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   try {
     localStorage.setItem(KEY, theme);
-  } catch {}
+  } catch {
+    // Storage can be blocked by the browser. The theme then only applies to this page.
+  }
   notify();
 }
 

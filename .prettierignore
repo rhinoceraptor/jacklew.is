@@ -1,0 +1,14 @@
+# Generated files
+.astro/
+build/
+dist/
+public/
+pnpm-lock.yaml
+
+# Written by the photo import script
+src/data/photos.generated.json
+src/data/photos.yaml
+
+# Prose, and the CI config, which isn't copied into the Nix build that runs this check
+*.md
+.github/

@@ -43,7 +43,9 @@ const offset = takenAt && formatOffset(takenAt);
 <Base wide bare title={heading} description={photo.alt} image={fallbackUrl(photo)} imageAlt={photo.alt}>
   <article class="photo-page">
     <a class="back ui-text" href="/photos/" data-back>
-      <svg class="icon" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5"></path></svg>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 16 16" width="16" height="16">
+        <path d="M10 3 5 8l5 5"></path>
+      </svg>
       Back
     </a>
     <div class="theme">
@@ -55,26 +57,22 @@ const offset = takenAt && formatOffset(takenAt);
       </button>
 
       <nav class="step" aria-label="Previous and next photo">
-        {
-          previous && (
-            <a class="prev" href={photoPath(previous)} rel="prev" data-key="ArrowLeft">
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
-                <path d="M15 5 8 12l7 7" />
-              </svg>
-              <span class="visually-hidden">Previous photo</span>
-            </a>
-          )
-        }
-        {
-          next && (
-            <a class="next" href={photoPath(next)} rel="next" data-key="ArrowRight">
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-              <span class="visually-hidden">Next photo</span>
-            </a>
-          )
-        }
+        {previous && (
+          <a class="prev" href={photoPath(previous)} rel="prev" data-key="ArrowLeft">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+              <path d="M15 5 8 12l7 7" />
+            </svg>
+            <span class="visually-hidden">Previous photo</span>
+          </a>
+        )}
+        {next && (
+          <a class="next" href={photoPath(next)} rel="next" data-key="ArrowRight">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+            <span class="visually-hidden">Next photo</span>
+          </a>
+        )}
       </nav>
     </figure>
 
@@ -82,97 +80,87 @@ const offset = takenAt && formatOffset(takenAt);
       <h1>{heading}</h1>
 
       <dl class="ui-text">
-        {
-          takenAt && (
-            <div>
-              <dt>Taken</dt>
-              <dd>
-                <time datetime={takenAt}>
-                  {photo.title && <>{formatDate(takenAt)}, </>}
-                  {formatTime(takenAt)}
-                </time>
-                {offset && <span class="faint"> {offset}</span>}
-              </dd>
-            </div>
-          )
-        }
-        {
-          city && (
-            <div>
-              <dt>Place</dt>
-              <dd>
-                <a href={cityPath(city)}>{city}</a>
-                {region && <span class="region faint">{region}</span>}
-              </dd>
-            </div>
-          )
-        }
-        {
-          cameraName(camera) && (
-            <div>
-              <dt>Camera</dt>
-              <dd>{cameraName(camera)}</dd>
-            </div>
-          )
-        }
-        {
-          camera.lens && (
-            <div>
-              <dt>Lens</dt>
-              <dd>{camera.lens}</dd>
-            </div>
-          )
-        }
+        {takenAt && (
+          <div>
+            <dt>Taken</dt>
+            <dd>
+              <time datetime={takenAt}>
+                {photo.title && <>{formatDate(takenAt)}, </>}
+                {formatTime(takenAt)}
+              </time>
+              {offset && <span class="faint"> {offset}</span>}
+            </dd>
+          </div>
+        )}
+        {city && (
+          <div>
+            <dt>Place</dt>
+            <dd>
+              <a href={cityPath(city)}>{city}</a>
+              {region && <span class="region faint">{region}</span>}
+            </dd>
+          </div>
+        )}
+        {cameraName(camera) && (
+          <div>
+            <dt>Camera</dt>
+            <dd>{cameraName(camera)}</dd>
+          </div>
+        )}
+        {camera.lens && (
+          <div>
+            <dt>Lens</dt>
+            <dd>{camera.lens}</dd>
+          </div>
+        )}
       </dl>
 
-      {
-        settings.length > 0 && (
-          <dl class="settings ui-text" aria-label="Exposure settings">
-            {settings.map((s) => (
-              <div>
-                <dt>{s.label}</dt>
-                <dd>
-                  {s.value}
-                  {s.note && <span class="faint"> ({s.note})</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )
-      }
-
-      {
-        map && (
-          <figure class="mini-map">
-            {/* Both images are rendered by the import script. CSS hides the one that doesn't match the theme. */}
-            <div class="map">
-              {(['light', 'dark'] as const).map((theme) => (
-                <img
-                  class={theme}
-                  src={map[theme]}
-                  alt={`Map showing where this photo was taken${city ? `, in ${city}` : ''}`}
-                  width="1000"
-                  height="192"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ))}
+      {settings.length > 0 && (
+        <dl class="settings ui-text" aria-label="Exposure settings">
+          {settings.map((s) => (
+            <div>
+              <dt>{s.label}</dt>
+              <dd>
+                {s.value}
+                {s.note && <span class="faint"> ({s.note})</span>}
+              </dd>
             </div>
-            <figcaption>
-              <a href="https://openfreemap.org">OpenFreeMap</a>
-              <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>
-              Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
-            </figcaption>
-          </figure>
-        )
-      }
+          ))}
+        </dl>
+      )}
+
+      {map && (
+        <figure class="mini-map">
+          {/* Both images are rendered by the import script. CSS hides the one that doesn't match the theme. */}
+          <div class="map">
+            {(['light', 'dark'] as const).map((theme) => (
+              <img
+                class={theme}
+                src={map[theme]}
+                alt={`Map showing where this photo was taken${city ? `, in ${city}` : ''}`}
+                width="1000"
+                height="192"
+                loading="lazy"
+                decoding="async"
+              />
+            ))}
+          </div>
+          <figcaption>
+            <a href="https://openfreemap.org">OpenFreeMap</a>
+            <a href="https://www.openmaptiles.org/">© OpenMapTiles</a>
+            Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>
+          </figcaption>
+        </figure>
+      )}
     </aside>
   </article>
 
   <dialog class="lightbox" aria-label="Full-screen photo">
     <PhotoImage photo={photo} sizes="100vw" transition={false} />
     <button type="button" class="close" aria-label="Close full screen" data-close>
-      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" width="22" height="22">
+        <path d="M6 6l12 12M18 6 6 18"></path>
+      </svg>
     </button>
   </dialog>
 </Base>

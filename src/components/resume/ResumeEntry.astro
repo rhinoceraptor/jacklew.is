@@ -19,9 +19,11 @@ const { title, organization, via, start, end, location } = Astro.props;
 
 <header class="entry-head">
   <h3>
-    <span class="title">{title}</span><span class="organization"
-      >, {organization}{via && <span class="via"> via {via}</span>}</span
-    >
+    <span class="title">{title}</span>
+    <span class="organization">
+      , {organization}
+      {via && <span class="via"> via {via}</span>}
+    </span>
   </h3>
   <p class="meta ui-text">
     <span class="dates">

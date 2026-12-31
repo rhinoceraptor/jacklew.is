@@ -16,30 +16,32 @@ const total = getPhotos().length;
 <header class="photos-header">
   <h1 class="visually-hidden">{city ? `Photos in ${city}` : view === 'map' ? 'Photo map' : 'Photos'}</h1>
 
-  {
-    cities.length > 0 && (
-      <nav class="cities" aria-label="Photos by city">
-        <ul role="list">
+  {cities.length > 0 && (
+    <nav class="cities" aria-label="Photos by city">
+      <ul role="list">
+        <li>
+          <a class="ui-text" href="/photos/" aria-current={view === 'grid' && !city ? 'page' : undefined}>
+            All <span class="count">{total}</span>
+          </a>
+        </li>
+        {cities.map((c) => (
           <li>
-            <a class="ui-text" href="/photos/" aria-current={view === 'grid' && !city ? 'page' : undefined}>
-              All <span class="count">{total}</span>
+            <a class="ui-text" href={cityPath(c.city)} aria-current={c.city === city ? 'page' : undefined}>
+              {c.city} <span class="count">{c.count}</span>
             </a>
           </li>
-          {cities.map((c) => (
-            <li>
-              <a class="ui-text" href={cityPath(c.city)} aria-current={c.city === city ? 'page' : undefined}>
-                {c.city} <span class="count">{c.count}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
+        ))}
+      </ul>
+    </nav>
+  )}
 
   <nav class="views ui-text" aria-label="Photo views">
-    <a href="/photos/" aria-current={view === 'grid' && !city ? 'page' : undefined}>Grid</a>
-    <a href="/photos/map/" aria-current={view === 'map' ? 'page' : undefined}>Map</a>
+    <a href="/photos/" aria-current={view === 'grid' && !city ? 'page' : undefined}>
+      Grid
+    </a>
+    <a href="/photos/map/" aria-current={view === 'map' ? 'page' : undefined}>
+      Map
+    </a>
   </nav>
 </header>
 

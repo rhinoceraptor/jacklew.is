@@ -9,19 +9,19 @@ const projects = loadProjects();
   <h1 class="visually-hidden">Projects</h1>
 
   <section class="labeled" aria-labelledby="software">
-    <h2 class="label" id="software">Software</h2>
+    <h2 class="label" id="software">
+      Software
+    </h2>
     <ul class="projects" role="list">
-      {
-        projects.map((p) => (
-          <li>
-            <h3>
-              <a href={p.url}>{p.name}</a>
-            </h3>
-            <p>{p.description}</p>
-            <a href={p.url}>{p.url}</a>
-          </li>
-        ))
-      }
+      {projects.map((p) => (
+        <li>
+          <h3>
+            <a href={p.url}>{p.name}</a>
+          </h3>
+          <p>{p.description}</p>
+          <a href={p.url}>{p.url}</a>
+        </li>
+      ))}
     </ul>
   </section>
 </Base>

@@ -15,13 +15,19 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - name: Type-check, lint and check formatting (pnpm check, lint, format:check)
+        run: nix build --print-build-logs .#check
+
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
-      - name: Type-check (pnpm check)
-        run: nix build --print-build-logs .#check
       - name: Build the site and resume PDF (pnpm build)
         run: nix build --print-build-logs --impure .#site --out-link site
         env:
@@ -31,7 +37,7 @@ jobs:
           path: site
 
   deploy:
-    needs: build
+    needs: [lint, build]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

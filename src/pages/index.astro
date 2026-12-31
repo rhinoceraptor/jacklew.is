@@ -4,47 +4,50 @@ import Base from '../layouts/Base.astro';
 import { getPhotos, photoPath } from '../lib/photos';
 import { formatDate, isoDate } from '../lib/dates';
 import { getPosts, postPath } from '../lib/posts';
-import { loadResume } from '../lib/resume';
 
-const { basics, summary } = loadResume();
 const posts = (await getPosts()).slice(0, 3);
 const photos = getPhotos().slice(0, 6);
 ---
 
 <Base>
-
   <section class="labeled" aria-labelledby="latest-posts">
-    <h2 class="label" id="latest-posts"><a href="/blog/">Blog</a></h2>
+    <h2 class="label" id="latest-posts">
+      <a href="/blog/">Blog</a>
+    </h2>
     <div>
       <ol class="posts" role="list">
-        {
-          posts.map((post) => (
-            <li>
-              <a href={postPath(post)}>{post.data.title}</a>
-              <time class="ui-text" datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
-            </li>
-          ))
-        }
+        {posts.map((post) => (
+          <li>
+            <a href={postPath(post)}>{post.data.title}</a>
+            <time class="ui-text" datetime={isoDate(post.data.date)}>
+              {formatDate(post.data.date)}
+            </time>
+          </li>
+        ))}
       </ol>
-      <a class="more ui-text" href="/blog/">All posts</a>
+      <a class="more ui-text" href="/blog/">
+        All posts
+      </a>
     </div>
   </section>
 
   <section class="labeled" aria-labelledby="recent-photos">
-    <h2 class="label" id="recent-photos"><a href="/photos/">Photos</a></h2>
+    <h2 class="label" id="recent-photos">
+      <a href="/photos/">Photos</a>
+    </h2>
     <div>
       <ul class="photos" role="list">
-        {
-          photos.map((photo) => (
-            <li>
-              <a href={photoPath(photo)}>
-                <PhotoImage photo={photo} sizes="(max-width: 40rem) 50vw, 14rem" />
-              </a>
-            </li>
-          ))
-        }
+        {photos.map((photo) => (
+          <li>
+            <a href={photoPath(photo)}>
+              <PhotoImage photo={photo} sizes="(max-width: 40rem) 50vw, 14rem" />
+            </a>
+          </li>
+        ))}
       </ul>
-      <a class="more ui-text" href="/photos/">All photos</a>
+      <a class="more ui-text" href="/photos/">
+        All photos
+      </a>
     </div>
   </section>
 </Base>

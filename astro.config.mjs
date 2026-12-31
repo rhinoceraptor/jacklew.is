@@ -36,8 +36,16 @@ export default defineConfig({
         // The "opsz" files support optical sizing, which adjusts the letter shapes to suit
         // the font size.
         variants: [
-          { weight: '200 900', style: 'normal', src: [fontFile('-variable/source-serif-4', 'source-serif-4-latin-opsz-normal')] },
-          { weight: '200 900', style: 'italic', src: [fontFile('-variable/source-serif-4', 'source-serif-4-latin-opsz-italic')] },
+          {
+            weight: '200 900',
+            style: 'normal',
+            src: [fontFile('-variable/source-serif-4', 'source-serif-4-latin-opsz-normal')],
+          },
+          {
+            weight: '200 900',
+            style: 'italic',
+            src: [fontFile('-variable/source-serif-4', 'source-serif-4-latin-opsz-italic')],
+          },
         ],
       },
     },
@@ -48,7 +56,11 @@ export default defineConfig({
       fallbacks: ['monospace'],
       options: {
         variants: [
-          { weight: '200 900', style: 'normal', src: [fontFile('-variable/source-code-pro', 'source-code-pro-latin-wght-normal')] },
+          {
+            weight: '200 900',
+            style: 'normal',
+            src: [fontFile('-variable/source-code-pro', 'source-code-pro-latin-wght-normal')],
+          },
         ],
       },
     },

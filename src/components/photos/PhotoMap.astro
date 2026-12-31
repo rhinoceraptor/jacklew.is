@@ -4,7 +4,7 @@
 // tiles from OpenFreeMap, which is free and doesn't need an API key, and follows the
 // site's light/dark theme. MapLibre is ~1 MB, so it's only downloaded when the map is
 // about to scroll into view. Photo pages show a pre-rendered map image instead (see
-// scripts/import-photos.mjs).
+// scripts/import-photos.ts).
 import { imageUrl, type Photo, photoPath, widthAtLeast } from '../../lib/photos';
 
 interface Props {
@@ -49,7 +49,7 @@ const points = photos
     label: string;
   }
 
-  // Keep these the same as MAP_STYLES in scripts/import-photos.mjs.
+  // Keep these the same as MAP_STYLES in scripts/import-photos.ts.
   const STYLES: Record<Theme, string> = {
     light: 'https://tiles.openfreemap.org/styles/positron',
     dark: 'https://tiles.openfreemap.org/styles/dark',

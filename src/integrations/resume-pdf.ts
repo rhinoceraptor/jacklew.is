@@ -5,6 +5,7 @@
 //
 // Set CHROMIUM_PATH to choose the browser (default: `chromium` on PATH).
 import { writeFile } from 'node:fs/promises';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AstroIntegration } from 'astro';
 import { renderPdf } from '../lib/pdf.ts';
 
@@ -20,7 +21,7 @@ export default function resumePdf(): AstroIntegration {
     name: 'resume-pdf',
     hooks: {
       'astro:server:setup': ({ server, logger }) => {
-        server.middlewares.use(`/${FILENAME}`, async (req, res) => {
+        async function serveResumePdf(req: IncomingMessage, res: ServerResponse) {
           try {
             const origin = `http://${req.headers.host}`;
             const { pdf, pages } = await renderPdf(async (page) => {
@@ -32,10 +33,14 @@ export default function resumePdf(): AstroIntegration {
             res.setHeader('Cache-Control', 'no-store');
             res.end(pdf);
           } catch (err) {
-            logger.error(`Couldn't render ${FILENAME}: ${err}`);
+            logger.error(`Couldn't render ${FILENAME}: ${String(err)}`);
             res.statusCode = 500;
             res.end(String(err));
           }
+        }
+
+        server.middlewares.use(`/${FILENAME}`, (req, res) => {
+          void serveResumePdf(req, res);
         });
       },
 

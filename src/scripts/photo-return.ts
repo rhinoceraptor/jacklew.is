@@ -12,7 +12,7 @@ interface Return {
 function read(): Return | undefined {
   try {
     const saved = sessionStorage.getItem(KEY);
-    return saved ? JSON.parse(saved) : undefined;
+    return saved ? (JSON.parse(saved) as Return) : undefined;
   } catch {
     return undefined;
   }
@@ -21,7 +21,9 @@ function read(): Return | undefined {
 function write(value: Return) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(value));
-  } catch {}
+  } catch {
+    // Storage can be blocked by the browser. The Back link then goes to the main photo grid.
+  }
 }
 
 /**

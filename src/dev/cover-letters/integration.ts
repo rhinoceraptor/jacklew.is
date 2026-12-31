@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AstroIntegration } from 'astro';
 import { renderPdf } from '../../lib/pdf.ts';
 import { listLetters } from './letters.ts';
@@ -17,11 +18,14 @@ export default function coverLetters(): AstroIntegration {
       },
 
       'astro:server:setup': ({ server, logger }) => {
-        server.middlewares.use('/cover-letters', async (req, res, next) => {
-          const file = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname.slice(1));
-          const name = file.replace(/\.pdf$/, '');
-          if (name === file || !listLetters().includes(name)) return next();
+        async function serveLetterPdf(req: IncomingMessage, res: ServerResponse, next: () => void) {
           try {
+            const file = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname.slice(1));
+            const name = file.replace(/\.pdf$/, '');
+            if (name === file || !listLetters().includes(name)) {
+              next();
+              return;
+            }
             const { pdf, pages } = await renderPdf(async (page) => {
               const url = `http://${req.headers.host}/cover-letters/${encodeURIComponent(name)}/`;
               const response = await page.goto(url, { waitUntil: 'networkidle' });
@@ -33,10 +37,14 @@ export default function coverLetters(): AstroIntegration {
             res.setHeader('Cache-Control', 'no-store');
             res.end(pdf);
           } catch (err) {
-            logger.error(`Couldn't render ${name}.pdf: ${err}`);
+            logger.error(`Couldn't serve /cover-letters${req.url}: ${String(err)}`);
             res.statusCode = 500;
             res.end(String(err));
           }
+        }
+
+        server.middlewares.use('/cover-letters', (req, res, next) => {
+          void serveLetterPdf(req, res, next);
         });
       },
     },

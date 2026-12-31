@@ -33,7 +33,11 @@
               ./tsconfig.json
               ./src
               ./public
-              ./scripts # type-checked by `astro check`
+              ./scripts
+              # Only used by the `check` package below.
+              ./eslint.config.js
+              ./.prettierrc.json
+              ./.prettierignore
             ];
           };
 
@@ -44,7 +48,7 @@
             version = "0";
             inherit src pnpm;
             fetcherVersion = 5;
-            hash = "sha256-Xi+iVY9PdnMPAIgkx68RLBdBhFUJ5e2YCNQer8RQS5s=";
+            hash = "sha256-dyd9yPm7lwWPr/MJWSIFWkbPepdAgnRAYLCdl/JAQpY=";
           };
 
           # The shared setup for the build and the type check: Node, pnpm, and
@@ -101,11 +105,14 @@
             '';
           };
 
-          # `pnpm check`: type-checks the .astro and .ts files.
+          # Type-checks and lints the site, and checks its formatting. The pre-commit hook
+          # (.githooks/pre-commit) runs the same commands.
           check = mkPnpmRun "jacklew.is-check" {
             buildPhase = ''
               runHook preBuild
               pnpm check
+              pnpm lint
+              pnpm format:check
               runHook postBuild
             '';
             installPhase = "touch $out";

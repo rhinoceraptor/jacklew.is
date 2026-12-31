@@ -13,15 +13,13 @@ const { label } = Astro.props;
 
 <nav aria-label={label}>
   <ul class="ui-text" role="list">
-    {
-      navItems.map((item) => (
-        <li>
-          <a href={item.href} aria-current={isCurrent(Astro.url.pathname, item.href) ? 'page' : undefined}>
-            {item.label}
-          </a>
-        </li>
-      ))
-    }
+    {navItems.map((item) => (
+      <li>
+        <a href={item.href} aria-current={isCurrent(Astro.url.pathname, item.href) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      </li>
+    ))}
   </ul>
 </nav>
 

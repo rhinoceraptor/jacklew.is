@@ -7,7 +7,7 @@ import { fontStack, roles, STORAGE_KEY, stylesheetUrl } from './fonts';
 
 function readSaved(): Record<string, string> {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, string>;
   } catch {
     return {};
   }
@@ -18,7 +18,9 @@ function save(saved: Record<string, string>) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     // Save the stylesheet URL too, so Base.astro's inline script doesn't have to rebuild it.
     localStorage.setItem(`${STORAGE_KEY}-href`, stylesheetUrl(Object.values(saved)));
-  } catch {}
+  } catch {
+    // Storage can be blocked by the browser. The fonts just won't be remembered.
+  }
 }
 
 /** Loads the picked families from Google Fonts, or removes the stylesheet if there are none. */

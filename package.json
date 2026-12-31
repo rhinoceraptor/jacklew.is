@@ -10,8 +10,12 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "lint": "astro sync && eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "git config core.hooksPath .githooks",
     "letter": "node scripts/cover-letter.ts",
-    "photos:import": "node scripts/import-photos.mjs"
+    "photos:import": "node scripts/import-photos.ts"
   },
   "dependencies": {
     "@fontsource-variable/source-code-pro": "^6.0.2",
@@ -24,10 +28,17 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "exifr": "7.1.3",
     "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "prettier-plugin-astro": "^1.1.2",
     "sharp": "0.35.6",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.79.0"
   }
 }

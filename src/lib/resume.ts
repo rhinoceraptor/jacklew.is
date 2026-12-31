@@ -5,7 +5,10 @@ import { z } from 'zod';
 /** A start or end date: a month (2015-05) or a season (Fall 2012). */
 const period = z
   .string()
-  .regex(/^(\d{4}-(0[1-9]|1[0-2])|(Spring|Summer|Fall|Winter) \d{4})$/, 'expected YYYY-MM or a season like "Fall 2012"');
+  .regex(
+    /^(\d{4}-(0[1-9]|1[0-2])|(Spring|Summer|Fall|Winter) \d{4})$/,
+    'expected YYYY-MM or a season like "Fall 2012"',
+  );
 
 const Profile = z.object({
   network: z.string(),

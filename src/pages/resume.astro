@@ -11,12 +11,7 @@ const { basics, summary, experience, education, interests } = loadResume();
 ---
 
 <Base navOnly title="Resume" description={`${basics.name} - ${basics.headline}. ${summary}`}>
-  <ResumeBar
-    name={basics.name}
-    headline={basics.headline}
-    email={basics.email}
-    profiles={basics.profiles}
-  />
+  <ResumeBar name={basics.name} headline={basics.headline} email={basics.email} profiles={basics.profiles} />
 
   <article class="resume">
     <Masthead basics={basics} />
@@ -24,45 +19,51 @@ const { basics, summary, experience, education, interests } = loadResume();
     <p class="summary">{summary}</p>
 
     <p class="download ui-text">
-      <a href="/JackLewisResume.pdf" download>Download PDF</a>
+      <a href="/JackLewisResume.pdf" download>
+        Download PDF
+      </a>
     </p>
 
     <section class="labeled" aria-labelledby="experience">
-      <h2 class="label" id="experience">Experience</h2>
+      <h2 class="label" id="experience">
+        Experience
+      </h2>
       <div class="section-body">
-        {experience.map((role) => <Role role={role} />)}
+        {experience.map((role) => (
+          <Role role={role} />
+        ))}
       </div>
     </section>
 
     <section class="labeled" aria-labelledby="education">
-      <h2 class="label" id="education">Education</h2>
+      <h2 class="label" id="education">
+        Education
+      </h2>
       <div class="section-body">
-        {
-          education.map((e) => (
-            <div class="edu">
-              <ResumeEntry
-                title={e.credential}
-                organization={e.institution}
-                start={e.start}
-                end={e.end}
-                location={e.location}
-              />
-            </div>
-          ))
-        }
+        {education.map((e) => (
+          <div class="edu">
+            <ResumeEntry
+              title={e.credential}
+              organization={e.institution}
+              start={e.start}
+              end={e.end}
+              location={e.location}
+            />
+          </div>
+        ))}
       </div>
     </section>
 
-    {
-      interests && (
-        <section class="labeled" aria-labelledby="interests">
-          <h2 class="label" id="interests">Interests</h2>
-          <div class="section-body">
-            <p class="prose">{interests}</p>
-          </div>
-        </section>
-      )
-    }
+    {interests && (
+      <section class="labeled" aria-labelledby="interests">
+        <h2 class="label" id="interests">
+          Interests
+        </h2>
+        <div class="section-body">
+          <p class="prose">{interests}</p>
+        </div>
+      </section>
+    )}
   </article>
 </Base>
 
@@ -116,7 +117,6 @@ const { basics, summary, experience, education, interests } = loadResume();
     .edu + .edu {
       margin-top: 0.35em;
     }
-
   }
 </style>
 

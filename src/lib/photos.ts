@@ -192,9 +192,7 @@ export function widthAtLeast(photo: Photo, min: number): number {
  * in UTC shows the time where the photo was taken, whatever the build machine's time zone.
  */
 function wallClock(takenAt: string): Date {
-  const [, year, month, day, hour, minute] = takenAt
-    .match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)!
-    .map(Number);
+  const [, year, month, day, hour, minute] = takenAt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)!.map(Number);
   return new Date(Date.UTC(year, month - 1, day, hour, minute));
 }
 

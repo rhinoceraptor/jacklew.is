@@ -1,12 +1,11 @@
 # jacklew.is
 
-Personal site: resume, blog and photography. Built with [Astro](https://astro.build) as a
-static site, with hand-written CSS and no UI framework.
+Jack's blog, built with [Astro](https://astro.build) as a static site.
 
 ## Development
 
-With [Nix](https://nixos.org), `nix develop` gives a shell with Node 26, pnpm and Chromium
-(pinned by `flake.lock`); with [direnv](https://direnv.net), run `direnv allow` once and you get
+Uses [Nix](https://nixos.org), `nix develop` gives a shell with Node 26, pnpm and Chromium
+(pinned by `flake.lock`), with [direnv](https://direnv.net). Run `direnv allow` once and you get
 them whenever you `cd` into the repo. Without Nix, install Node 26, pnpm (versions are in
 `package.json`) and Chromium yourself.
 
@@ -16,10 +15,16 @@ pnpm dev        # dev server at http://localhost:4321
 pnpm build      # static site in dist/
 pnpm preview    # serve dist/ locally
 pnpm check      # type-check .astro and .ts files
+pnpm lint       # find likely mistakes with ESLint
+pnpm format     # format the code with Prettier
 ```
 
+`pnpm install` also sets up a Git pre-commit hook (`.githooks/pre-commit`) that runs
+`pnpm check`, `pnpm lint` and `pnpm format:check`, which are the same checks CI runs before deploying.
+To commit without it, use `git commit --no-verify`.
+
 `nix build` builds the site into `result/` the way CI does, in a sandbox with no network;
-`nix flake check` also runs the type check. When `pnpm-lock.yaml` changes, the `hash` of
+`nix flake check` also runs the type check, ESLint and the formatting check. When `pnpm-lock.yaml` changes, the `hash` of
 `pnpmDeps` in `flake.nix` has to change too: set it to `lib.fakeHash`, run `nix build`, and
 paste in the hash from the error.
 
@@ -34,7 +39,7 @@ paste in the hash from the error.
 | `src/data/resume.yaml` | Resume content (validated by `src/lib/resume.ts`) |
 | `src/content/posts/` | Blog posts, with their images in `images/<slug>/` |
 | `src/data/photos.yaml` | Your notes on each photo: title, alt text, city, location |
-| `src/data/photos.generated.json` | Photo metadata from the import script; don't edit |
+| `src/data/photos.generated.json` | Photo metadata from the import script, don't edit |
 | `public/photos/` | Resized photos from the import script |
 
 ## Resume
@@ -56,19 +61,19 @@ this public repo: they're read from a separate private one, `../cover-letters` b
 ---
 company: Acme Corp
 role: Senior Software Engineer # optional
-recipient: | # optional; defaults to the company
+recipient: | # optional, defaults to the company
   Hiring Team
   Acme Corp
-greeting: Dear Hiring Manager, # optional; this is the default
-closing: Sincerely, # optional; this is the default
+greeting: Dear Hiring Manager, # optional, this is the default
+closing: Sincerely, # optional, this is the default
 ---
 
-The letter, in Markdown.
+The letter in Markdown.
 ```
 
-`pnpm dev` previews them at `/cover-letters/`; those routes exist only in the dev server, so
+`pnpm dev` previews them at `/cover-letters/`, those routes exist only in the dev server, so
 letters are never built or deployed. `pnpm letter <name>` (any unique part of the file name) saves
-the PDF next to the Markdown file; commit both there to keep a copy of what you sent.
+the PDF next to the Markdown file, commit both there to keep a copy of what you sent.
 
 ## Blog posts
 
@@ -152,8 +157,9 @@ set at build time, and never loads in `pnpm dev`. To turn it on:
 
 ## Deployment
 
-`.github/workflows/deploy.yml` builds with Nix (`nix build .#check .#site`) and publishes to
-GitHub Pages on every push to `main`. To update Node, pnpm and Chromium, run
+On every push to `main`, `.github/workflows/deploy.yml` type-checks and lints the site (`nix build .#check`)
+and builds it (`nix build .#site`) in separate jobs, and publishes it to GitHub Pages if both
+succeed. To update Node, pnpm and Chromium, run
 `nix flake update` (and bump `packageManager`/`engines` in `package.json` to match).
 In the repo's Settings → Pages, set the source to "GitHub Actions" and the custom domain to
 `jacklew.is`. Old URLs from the Jekyll site redirect to their new homes.

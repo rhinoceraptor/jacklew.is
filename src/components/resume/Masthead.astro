@@ -11,38 +11,42 @@ const { basics } = Astro.props;
 
 <header class="masthead">
   <div>
-    <h1 class="display" data-resume-bar-trigger>{basics.name}</h1>
-    <p class="headline">{basics.headline} <span class="sep" aria-hidden="true"></span> {basics.location}</p>
+    <h1 class="display" data-resume-bar-trigger>
+      {basics.name}
+    </h1>
+    <p class="headline">
+      {basics.headline} <span class="sep" aria-hidden="true"></span> {basics.location}
+    </p>
   </div>
   <dl class="contact ui-text">
     <div>
       <dt>Email</dt>
-      <dd><a href={`mailto:${basics.email}`}>{basics.email}</a></dd>
+      <dd>
+        <a href={`mailto:${basics.email}`}>{basics.email}</a>
+      </dd>
     </div>
-    {
-      basics.phone && (
-        <div class="print-only">
-          <dt>Phone</dt>
-          <dd>
-            <a href={`tel:${basics.phone.replace(/[^\d+]/g, '')}`}>{basics.phone}</a>
-          </dd>
-        </div>
-      )
-    }
+    {basics.phone && (
+      <div class="print-only">
+        <dt>Phone</dt>
+        <dd>
+          <a href={`tel:${basics.phone.replace(/[^\d+]/g, '')}`}>{basics.phone}</a>
+        </dd>
+      </div>
+    )}
     <div class="print-only">
       <dt>Web</dt>
-      <dd><a href={basics.website}>{basics.website}</a></dd>
+      <dd>
+        <a href={basics.website}>{basics.website}</a>
+      </dd>
     </div>
-    {
-      basics.profiles.map((p) => (
-        <div class:list={{ 'screen-only': !p.print }}>
-          <dt>{p.network}</dt>
-          <dd>
-            <a href={p.url}>{p.username}</a>
-          </dd>
-        </div>
-      ))
-    }
+    {basics.profiles.map((p) => (
+      <div class:list={{ 'screen-only': !p.print }}>
+        <dt>{p.network}</dt>
+        <dd>
+          <a href={p.url}>{p.username}</a>
+        </dd>
+      </div>
+    ))}
   </dl>
 </header>
 

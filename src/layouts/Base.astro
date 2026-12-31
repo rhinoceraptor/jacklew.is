@@ -67,27 +67,23 @@ const imageUrl = image && new URL(image, Astro.site);
     <link rel="alternate" type="application/atom+xml" title="Jack Lewis" href="/feed.xml" />
     <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#151513" media="(prefers-color-scheme: dark)" />
-    {
-      import.meta.env.DEV && (
-        <script is:inline>
-          // Re-apply the dev toolbar font picker's choices before first paint
-          // (see src/dev/font-picker).
-          try {
-            const fonts = Object.entries(JSON.parse(localStorage.getItem('dev-fonts') || '{}'));
-            for (const [prop, stack] of fonts) document.documentElement.style.setProperty(prop, stack);
-            const href = localStorage.getItem('dev-fonts-href');
-            if (fonts.length && href) {
-              const link = Object.assign(document.createElement('link'), {
-                id: 'dev-fonts',
-                rel: 'stylesheet',
-                href,
-              });
-              document.head.append(link);
-            }
-          } catch {}
-        </script>
-      )
-    }
+    {import.meta.env.DEV && <script is:inline>
+      // Re-apply the dev toolbar font picker's choices before first paint
+      // (see src/dev/font-picker).
+      try {
+        const fonts = Object.entries(JSON.parse(localStorage.getItem('dev-fonts') || '{}'));
+        for (const [prop, stack] of fonts) document.documentElement.style.setProperty(prop, stack);
+        const href = localStorage.getItem('dev-fonts-href');
+        if (fonts.length && href) {
+          const link = Object.assign(document.createElement('link'), {
+            id: 'dev-fonts',
+            rel: 'stylesheet',
+            href,
+          });
+          document.head.append(link);
+        }
+      } catch {}
+    </script>}
     <script is:inline>
       // Apply a saved light/dark choice before first paint (see src/scripts/theme.ts).
       try {
@@ -99,10 +95,16 @@ const imageUrl = image && new URL(image, Astro.site);
     <slot name="head" />
   </head>
   <body class:list={{ wide }}>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
     {!bare && (
       <header class:list={['site-header', 'ui-text', { 'nav-only': navOnly }]}>
-        {!navOnly && <a class="wordmark" href="/">Jack Lewis</a>}
+        {!navOnly && (
+          <a class="wordmark" href="/">
+            Jack Lewis
+          </a>
+        )}
         <SiteNav label="Site" />
         <ThemeToggle />
       </header>
@@ -113,7 +115,6 @@ const imageUrl = image && new URL(image, Astro.site);
     </main>
 
     {!bare && <SiteFooter />}
-
   </body>
 </html>
 

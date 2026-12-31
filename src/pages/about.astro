@@ -16,22 +16,24 @@ const bio =
   </section>
 
   <section class="labeled" aria-labelledby="elsewhere">
-    <h2 class="label" id="elsewhere">Elsewhere</h2>
+    <h2 class="label" id="elsewhere">
+      Elsewhere
+    </h2>
     <dl class="contact ui-text">
       <div>
         <dt>Email</dt>
-        <dd><a href={`mailto:${basics.email}`}>{basics.email}</a></dd>
+        <dd>
+          <a href={`mailto:${basics.email}`}>{basics.email}</a>
+        </dd>
       </div>
-      {
-        basics.profiles.map((p) => (
-          <div>
-            <dt>{p.network}</dt>
-            <dd>
-              <a href={p.url}>{p.username}</a>
-            </dd>
-          </div>
-        ))
-      }
+      {basics.profiles.map((p) => (
+        <div>
+          <dt>{p.network}</dt>
+          <dd>
+            <a href={p.url}>{p.username}</a>
+          </dd>
+        </div>
+      ))}
     </dl>
   </section>
 </Base>

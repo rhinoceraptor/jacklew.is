@@ -15,16 +15,14 @@ const { photos } = Astro.props;
 ---
 
 <ul class="grid" role="list">
-  {
-    photos.map((photo, i) => (
-      <li style={`--ar: ${(photo.width / photo.height).toFixed(4)}`}>
-        <a href={photoPath(photo)}>
-          <PhotoImage photo={photo} sizes="(max-width: 40rem) 100vw, 60vw" priority={i < 4} />
-          {photo.city && <span class="city">{photo.city}</span>}
-        </a>
-      </li>
-    ))
-  }
+  {photos.map((photo, i) => (
+    <li style={`--ar: ${(photo.width / photo.height).toFixed(4)}`}>
+      <a href={photoPath(photo)}>
+        <PhotoImage photo={photo} sizes="(max-width: 40rem) 100vw, 60vw" priority={i < 4} />
+        {photo.city && <span class="city">{photo.city}</span>}
+      </a>
+    </li>
+  ))}
 </ul>
 
 <style>
@@ -66,7 +64,9 @@ const { photos } = Astro.props;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 400ms ease, filter 400ms ease;
+    transition:
+      transform 400ms ease,
+      filter 400ms ease;
   }
 
   a:hover :global(img) {

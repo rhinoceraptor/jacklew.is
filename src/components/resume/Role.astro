@@ -20,31 +20,29 @@ const { role } = Astro.props;
   />
 
   <ul class="highlights">
-    {role.highlights.map((h) => <li>{h}</li>)}
+    {role.highlights.map((h) => (
+      <li>{h}</li>
+    ))}
   </ul>
 
-  {
-    role.details.length > 0 && (
-      <details class="more">
-        <summary class="ui-text">More detail</summary>
-        <ul class="highlights">
-          {role.details.map((d) => (
-            <li>{d}</li>
-          ))}
-        </ul>
-      </details>
-    )
-  }
-
-  {
-    role.stack.length > 0 && (
-      <ul class="stack" role="list" aria-label="Technologies">
-        {role.stack.map((s) => (
-          <li>{s}</li>
+  {role.details.length > 0 && (
+    <details class="more">
+      <summary class="ui-text">More detail</summary>
+      <ul class="highlights">
+        {role.details.map((d) => (
+          <li>{d}</li>
         ))}
       </ul>
-    )
-  }
+    </details>
+  )}
+
+  {role.stack.length > 0 && (
+    <ul class="stack" role="list" aria-label="Technologies">
+      {role.stack.map((s) => (
+        <li>{s}</li>
+      ))}
+    </ul>
+  )}
 </article>
 
 <style>

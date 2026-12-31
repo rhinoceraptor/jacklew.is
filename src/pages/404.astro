@@ -8,13 +8,11 @@ import { navItems } from '../lib/nav';
     <h1 class="display">Page not found</h1>
     <p>That page doesn't exist, or it has moved.</p>
     <ul class="links ui-text" role="list">
-      {
-        navItems.map((item) => (
-          <li>
-            <a href={item.href}>{item.label}</a>
-          </li>
-        ))
-      }
+      {navItems.map((item) => (
+        <li>
+          <a href={item.href}>{item.label}</a>
+        </li>
+      ))}
     </ul>
   </section>
 </Base>

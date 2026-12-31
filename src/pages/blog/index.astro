@@ -10,26 +10,28 @@ const years = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
 <Base title="Blog">
   <h1 class="visually-hidden">Blog</h1>
 
-  {
-    [...years].map(([year, yearPosts]) => (
-      <section class="labeled" aria-labelledby={`y${year}`}>
-        <h2 class="label" id={`y${year}`}>{year}</h2>
-        <ol role="list">
-          {yearPosts.map((post) => (
-            <li>
-              <article>
-                <h3>
-                  <a href={postPath(post)}>{post.data.title}</a>
-                </h3>
-                <p class="excerpt">{postExcerpt(post)}</p>
-                <time class="ui-text" datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
-              </article>
-            </li>
-          ))}
-        </ol>
-      </section>
-    ))
-  }
+  {[...years].map(([year, yearPosts]) => (
+    <section class="labeled" aria-labelledby={`y${year}`}>
+      <h2 class="label" id={`y${year}`}>
+        {year}
+      </h2>
+      <ol role="list">
+        {yearPosts.map((post) => (
+          <li>
+            <article>
+              <h3>
+                <a href={postPath(post)}>{post.data.title}</a>
+              </h3>
+              <p class="excerpt">{postExcerpt(post)}</p>
+              <time class="ui-text" datetime={isoDate(post.data.date)}>
+                {formatDate(post.data.date)}
+              </time>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
 </Base>
 
 <style>

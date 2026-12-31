@@ -9,6 +9,7 @@ import { letterDate, letterPath, listLetters, parseFrontMatter } from './letters
 
 // Render on request instead of using getStaticPaths, whose result is cached: letters
 // added while the dev server is running would be missing.
+// eslint-disable-next-line astro/no-prerender-export-outside-pages -- integration.ts adds this page as a route
 export const prerender = false;
 
 const { name = '' } = Astro.params;
@@ -26,12 +27,18 @@ const date = letterDate(name);
   <article>
     <Masthead basics={basics} />
     <div class="letter">
-      <p><time datetime={isoDate(date)}>{formatDate(date)}</time></p>
+      <p>
+        <time datetime={isoDate(date)}>{formatDate(date)}</time>
+      </p>
       <p class="recipient">{(recipient ?? company).trim()}</p>
       {role && <p class="role">Re: {role}</p>}
       <p>{greeting}</p>
       <Content />
-      <p class="closing">{closing}<br />{basics.name}</p>
+      <p class="closing">
+        {closing}
+        <br />
+        {basics.name}
+      </p>
     </div>
   </article>
 </Base>

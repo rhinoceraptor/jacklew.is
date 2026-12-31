@@ -10,14 +10,12 @@ const letters = listLetters();
   <h1 class="display">Cover letters</h1>
   {letters.length === 0 && <p>No letters (YYYY-MM-DD-name.md) in {lettersDir()}.</p>}
   <ul>
-    {
-      letters.map((name) => (
-        <li>
-          <a href={`/cover-letters/${encodeURIComponent(name)}/`}>{name}</a> (
-          <a href={`/cover-letters/${encodeURIComponent(name)}.pdf`}>PDF</a>)
-        </li>
-      ))
-    }
+    {letters.map((name) => (
+      <li>
+        <a href={`/cover-letters/${encodeURIComponent(name)}/`}>{name}</a> (
+        <a href={`/cover-letters/${encodeURIComponent(name)}.pdf`}>PDF</a>)
+      </li>
+    ))}
   </ul>
 </Base>
 

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Type-checks and lints the site, and checks its formatting, before each commit.
+# `pnpm install` turns this hook on, using the "prepare" script in package.json.
+set -e
+pnpm check
+pnpm lint
+pnpm format:check

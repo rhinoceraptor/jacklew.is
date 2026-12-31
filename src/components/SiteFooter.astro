@@ -10,7 +10,9 @@ const links = [
 ---
 
 <footer class="site-footer ui-text">
-  <p class="name">© {new Date().getFullYear()} {basics.name}</p>
+  <p class="name">
+    © {new Date().getFullYear()} {basics.name}
+  </p>
   <ul role="list">
     <li>
       <a class="feed" href="/feed.xml" type="application/atom+xml">
@@ -21,13 +23,11 @@ const links = [
         RSS
       </a>
     </li>
-    {
-      links.map((l) => (
-        <li>
-          <a href={l.href}>{l.label}</a>
-        </li>
-      ))
-    }
+    {links.map((l) => (
+      <li>
+        <a href={l.href}>{l.label}</a>
+      </li>
+    ))}
   </ul>
 </footer>
 

@@ -16,20 +16,18 @@ const located = photos.filter((p) => p.location);
   imageAlt={photos[0].alt}
 >
   <PhotosHeader view="map" />
-  {
-    located.length > 0 ? (
-      <>
-        <PhotoMap photos={located} label="Map of photo locations" height="min(75vh, 48rem)" />
-        {located.length < photos.length && (
-          <p class="note ui-text">
-            {located.length} of {photos.length} photos have a location.
-          </p>
-        )}
-      </>
-    ) : (
-      <p class="note ui-text">No photos have a location yet.</p>
-    )
-  }
+  {located.length > 0 ? (
+    <>
+      <PhotoMap photos={located} label="Map of photo locations" height="min(75vh, 48rem)" />
+      {located.length < photos.length && (
+        <p class="note ui-text">
+          {located.length} of {photos.length} photos have a location.
+        </p>
+      )}
+    </>
+  ) : (
+    <p class="note ui-text">No photos have a location yet.</p>
+  )}
 </Base>
 
 <style>
