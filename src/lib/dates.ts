@@ -1,6 +1,6 @@
-// Dates are formatted in UTC: post dates are calendar days, and photo times are
-// converted to UTC-labelled wall-clock times first (see lib/photos.ts), so the
-// build machine's time zone never shifts them.
+// Dates are formatted in UTC, so that the build machine's time zone never changes
+// which day is shown. Post dates are parsed as midnight UTC, and photo times are
+// converted with wallClock() in lib/photos.ts first.
 
 /** "October 26, 2026" */
 export function formatDate(date: Date): string {

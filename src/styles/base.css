@@ -87,9 +87,9 @@ a:hover {
   font-size: var(--step--1);
 }
 
-/* A section with its .label in a narrow column on the left (home, blog,
-   resume), read as typography rather than UI chrome: italic serif, aligned
-   with the first entry's title. On phones the label sits above, underlined. */
+/* A section with its .label in a narrow column on the left, aligned with the
+   first entry's title. On phones, the label is above the section, with a line
+   under it. */
 .labeled {
   display: grid;
   grid-template-columns: 9rem 1fr;
@@ -159,8 +159,9 @@ a:hover {
   }
 }
 
-/* Animate between pages (e.g. a grid photo growing into its own page).
-   Elements with matching view-transition-names morph; the rest crossfade. */
+/* Animate between pages. Elements with the same view-transition-name on both
+   pages, such as a photo in the grid and on its own page, move and resize from
+   one to the other. Everything else crossfades. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;

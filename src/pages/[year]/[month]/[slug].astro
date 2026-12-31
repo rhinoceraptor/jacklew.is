@@ -68,8 +68,8 @@ const image = await postImage(post);
 </Base>
 
 <script>
-  // Copy buttons on shell-session code blocks; the button and the commands it
-  // copies are added at build time (src/markdown/copy-commands.ts).
+  // Handles the Copy buttons on shell-session code blocks. The buttons, and the commands
+  // they copy, are added at build time by src/markdown/copy-commands.ts.
   const resets = new WeakMap<HTMLButtonElement, ReturnType<typeof setTimeout>>();
 
   document.addEventListener('click', async (e) => {

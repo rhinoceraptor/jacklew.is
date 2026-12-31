@@ -3,19 +3,16 @@
 //   dev:   served on request at /JackLewisResume.pdf, rendered from the live dev server
 //   build: written to dist/JackLewisResume.pdf; the build fails if it isn't one page
 //
-// Env:
-//   CHROMIUM_PATH  browser to drive (default: `chromium` on PATH)
+// Set CHROMIUM_PATH to choose the browser (default: `chromium` on PATH).
 import { writeFile } from 'node:fs/promises';
-import type { AstroIntegration, AstroIntegrationLogger } from 'astro';
+import type { AstroIntegration } from 'astro';
 import { renderPdf } from '../lib/pdf.ts';
 
 const FILENAME = 'JackLewisResume.pdf';
 const PAGE_PATH = '/resume/';
 
-function checkPages(pages: number, logger: AstroIntegrationLogger): boolean {
-  if (pages === 1) return true;
-  logger.error(`${FILENAME} is ${pages} pages; it must fit on one. Trim highlights or tighten print styles.`);
-  return false;
+function tooLongMessage(pages: number): string {
+  return `${FILENAME} is ${pages} pages; it must fit on one. Trim highlights or tighten print styles.`;
 }
 
 export default function resumePdf(): AstroIntegration {
@@ -29,7 +26,8 @@ export default function resumePdf(): AstroIntegration {
             const { pdf, pages } = await renderPdf(async (page) => {
               await page.goto(new URL(PAGE_PATH, origin).href, { waitUntil: 'networkidle' });
             });
-            checkPages(pages, logger);
+            // Only log this in dev, so you can still look at the PDF while fixing it.
+            if (pages !== 1) logger.error(tooLongMessage(pages));
             res.setHeader('Content-Type', 'application/pdf');
             res.setHeader('Cache-Control', 'no-store');
             res.end(pdf);
@@ -42,7 +40,8 @@ export default function resumePdf(): AstroIntegration {
       },
 
       'astro:build:done': async ({ dir, logger }) => {
-        // Serve the built files straight from disk; no HTTP server needed.
+        // Answer the browser's requests with the built files, so there's no need to run an
+        // HTTP server. The hostname is made up.
         const origin = 'http://resume.local';
         const { pdf, pages } = await renderPdf(async (page) => {
           await page.route(`${origin}/**`, (route) => {
@@ -54,7 +53,10 @@ export default function resumePdf(): AstroIntegration {
         });
         await writeFile(new URL(FILENAME, dir), pdf);
         logger.info(`wrote ${FILENAME} (${pages} page${pages === 1 ? '' : 's'})`);
-        if (!checkPages(pages, logger)) throw new Error(`${FILENAME} must fit on one page`);
+        if (pages !== 1) {
+          logger.error(tooLongMessage(pages));
+          throw new Error(`${FILENAME} must fit on one page`);
+        }
       },
     },
   };

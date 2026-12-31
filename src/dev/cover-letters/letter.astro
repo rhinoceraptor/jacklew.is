@@ -7,15 +7,16 @@ import { loadResume } from '../../lib/resume';
 import '../../styles/print-page.css';
 import { letterDate, letterPath, listLetters, parseFrontMatter } from './letters.ts';
 
-// Rendered on request: getStaticPaths is cached, so letters added while the dev
-// server runs would be missing.
+// Render on request instead of using getStaticPaths, whose result is cached: letters
+// added while the dev server is running would be missing.
 export const prerender = false;
 
 const { name = '' } = Astro.params;
 if (!listLetters().includes(name)) return new Response(`No letter named ${name}`, { status: 404 });
 
 const { basics } = loadResume();
-// Astro's own Markdown pipeline, for a file outside the project.
+// Importing the file runs it through Astro's Markdown pipeline, even though it's outside
+// the project.
 const { Content, frontmatter } = await import(/* @vite-ignore */ letterPath(name, 'md'));
 const { company, role, recipient, greeting, closing } = parseFrontMatter(name, frontmatter);
 const date = letterDate(name);

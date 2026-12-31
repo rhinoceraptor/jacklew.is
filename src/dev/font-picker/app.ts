@@ -16,16 +16,19 @@ function readSaved(): Record<string, string> {
 function save(saved: Record<string, string>) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    // The stylesheet URL too, so Base.astro's inline script needn't rebuild it.
+    // Save the stylesheet URL too, so Base.astro's inline script doesn't have to rebuild it.
     localStorage.setItem(`${STORAGE_KEY}-href`, stylesheetUrl(Object.values(saved)));
   } catch {}
 }
 
-/** Point the page's dev font stylesheet at the families currently picked. */
+/** Loads the picked families from Google Fonts, or removes the stylesheet if there are none. */
 function loadStylesheet(saved: Record<string, string>) {
   let link = document.getElementById('dev-fonts') as HTMLLinkElement | null;
   const stacks = Object.values(saved);
-  if (stacks.length === 0) return link?.remove();
+  if (stacks.length === 0) {
+    link?.remove();
+    return;
+  }
   if (!link) {
     link = Object.assign(document.createElement('link'), { id: 'dev-fonts', rel: 'stylesheet' });
     document.head.append(link);
@@ -37,7 +40,8 @@ export default defineToolbarApp({
   init(canvas, app) {
     const root = document.documentElement;
     const saved = readSaved();
-    // Re-save so the stylesheet URL is never missing or stale (e.g. from an older picker).
+    // Save again in case the stored stylesheet URL is missing or was built by an older
+    // version of the picker.
     if (Object.keys(saved).length > 0) {
       save(saved);
       loadStylesheet(saved);

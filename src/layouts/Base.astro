@@ -10,16 +10,16 @@ import ThemeToggle from '../components/ThemeToggle.astro';
 interface Props {
   title?: string;
   description?: string;
-  /** Show only the nav: for pages whose own masthead already shows the name. */
+  /** Leave the name out of the top bar, for pages that already show it in a masthead. */
   navOnly?: boolean;
   /** Wider page, for photo grids and maps. */
   wide?: boolean;
-  /** No top or bottom bar: for full-bleed pages (single photos) that bring their own way back. */
+  /** Leave out the top and bottom bars, for photo pages, which have their own Back link. */
   bare?: boolean;
   /** Image for link previews (Open Graph/Twitter): a path or URL to a JPEG/PNG. */
   image?: string;
   imageAlt?: string;
-  /** Blog posts are articles; everything else is a website. */
+  /** Set for blog posts, which link previews describe as articles. */
   article?: { published: Date };
 }
 
@@ -140,7 +140,7 @@ const imageUrl = image && new URL(image, Astro.site);
     padding-block: var(--space-m);
   }
 
-  /* The page's masthead carries the name; the nav sits tight above it. */
+  /* The page's masthead shows the name, so keep the nav close to it. */
   .site-header.nav-only {
     padding-bottom: 0;
   }
@@ -156,7 +156,7 @@ const imageUrl = image && new URL(image, Astro.site);
     text-decoration: none;
   }
 
-  /* Wordmark (or its stand-in) on the left; nav and theme toggle on the right. */
+  /* Push the nav and theme toggle to the right. */
   .wordmark,
   .site-header.nav-only::before {
     margin-right: auto;
@@ -171,7 +171,7 @@ const imageUrl = image && new URL(image, Astro.site);
     white-space: nowrap;
   }
 
-  /* Phones: wordmark and theme toggle on the first row, nav on its own below. */
+  /* On phones, the wordmark and theme toggle share a row, with the nav below. */
   @media (max-width: 28rem) {
     .site-header {
       display: grid;
@@ -191,8 +191,8 @@ const imageUrl = image && new URL(image, Astro.site);
     }
   }
 
-  /* Invisible stand-in for the wordmark, so the nav sits on the same baseline
-     (and so in the same spot) as on pages that show the wordmark. */
+  /* An invisible placeholder for the wordmark (a zero-width space), so the nav is in
+     the same position as on pages that show the wordmark. */
   .site-header.nav-only::before {
     content: '\200b';
   }
@@ -201,7 +201,7 @@ const imageUrl = image && new URL(image, Astro.site);
     padding-block: var(--space-l) var(--space-2xl);
   }
 
-  /* Bare pages lay out their own spacing (e.g. a photo page fitting the window). */
+  /* Bare pages handle their own spacing, e.g. to fit a photo to the window. */
   main.bare {
     padding-block: 0;
   }

@@ -31,6 +31,7 @@ export async function postImage(post: Post): Promise<{ src: string; alt: string 
   if (!match) return undefined;
   const [, alt, src] = match;
   if (/^https?:/.test(src)) return { src, alt };
+  // Relative paths start from the posts folder, e.g. ./images/<slug>/photo.jpg.
   const local = postImages[`/src/content/posts/${src.replace(/^\.\//, '')}`]?.default;
   if (!local) return undefined;
   const image = await getImage({ src: local, width: 1200, format: 'jpg' });
@@ -40,18 +41,21 @@ export async function postImage(post: Post): Promise<{ src: string; alt: string 
 /** The post's description, or its first paragraph of prose as plain text. */
 export function postExcerpt(post: Post, maxLength = 220): string {
   if (post.data.description) return post.data.description;
-  const body = (post.body ?? '').replace(/^```[\s\S]*?^```/gm, '');
+  const withoutCodeBlocks = (post.body ?? '').replace(/^```[\s\S]*?^```/gm, '');
+  // Skip headings, images, code and lists.
   const paragraph =
-    body
+    withoutCodeBlocks
       .split(/\n\s*\n/)
       .map((p) => p.trim())
       .find((p) => p && !/^(#|!\[|```|[-*] |\d+\. )/.test(p)) ?? '';
   const text = paragraph
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[`*_]/g, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '') // images
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // links, keeping their text
+    .replace(/[`*_]/g, '') // code and emphasis markers
     .replace(/\s+/g, ' ')
     .trim();
   if (text.length <= maxLength) return text;
-  return text.slice(0, text.lastIndexOf(' ', maxLength)).replace(/[,;:]$/, '') + '…';
+  // Cut at the last space that fits, so words stay whole.
+  const truncated = text.slice(0, text.lastIndexOf(' ', maxLength));
+  return truncated.replace(/[,;:]$/, '') + '…';
 }

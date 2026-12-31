@@ -1,8 +1,8 @@
 import { parse } from 'yaml';
-import { formatDate as formatDay } from './dates';
 import { z } from 'zod';
 import generatedJson from '../data/photos.generated.json';
 import editedSource from '../data/photos.yaml?raw';
+import { formatDate as formatDay } from './dates';
 
 // What the import script read from each file (src/data/photos.generated.json).
 const Generated = z.object({
@@ -41,8 +41,8 @@ const Generated = z.object({
 type Place = NonNullable<z.infer<typeof Generated>['place']>;
 
 /**
- * The rest of a looked-up place, shown under the city tag: "Michigan, United States"
- * under "Ann Arbor, MI", but just "Veneto" under "Venice, Italy".
+ * The parts of a looked-up place that placeLabel() leaves out or abbreviates: "Michigan,
+ * United States" for "Ann Arbor, MI", but just "Veneto" for "Venice, Italy".
  */
 function placeRegion(place: Place | undefined): string | undefined {
   if (!place) return undefined;
@@ -57,12 +57,16 @@ function placeLabel(place: Place | undefined): string | undefined {
   return region ? `${place.city}, ${region}` : place.city;
 }
 
-// What you wrote about each photo (src/data/photos.yaml). Blank strings mean "not set".
-const blank = (s: string | undefined) => (s?.trim() ? s.trim() : undefined);
+/** Trims a string from photos.yaml, where a blank string means "not set". */
+function blankToUndefined(s: string | undefined): string | undefined {
+  return s?.trim() || undefined;
+}
+
+// What you wrote about each photo (src/data/photos.yaml).
 const Edited = z.object({
-  title: z.string().optional().transform(blank),
-  alt: z.string().optional().transform(blank),
-  city: z.string().optional().transform(blank),
+  title: z.string().optional().transform(blankToUndefined),
+  alt: z.string().optional().transform(blankToUndefined),
+  city: z.string().optional().transform(blankToUndefined),
   location: z.object({ lat: z.number().min(-90).max(90), lon: z.number().min(-180).max(180) }).optional(),
   hidden: z.boolean().default(false),
 });
@@ -92,32 +96,40 @@ function load(): Photo[] {
   const generated = z.array(Generated).parse(generatedJson);
   // A bare `id:` line in the YAML parses as null; treat it like an empty entry.
   const edited = z.record(z.string(), Edited.nullable()).parse(parse(editedSource) ?? {});
-  const none = Edited.parse({});
+  const noEdits = Edited.parse({});
 
-  return generated
-    .map((g) => ({ g, e: edited[g.id] ?? none }))
-    .filter(({ e }) => !e.hidden)
-    .map(({ g, e }) => ({
-      id: g.id,
-      width: g.width,
-      height: g.height,
-      widths: g.widths,
-      color: g.color,
-      takenAt: g.takenAt,
-      camera: g.camera,
-      title: e.title,
-      alt: e.alt ?? e.title ?? defaultAlt(g.takenAt, e.city ?? placeLabel(g.place)),
-      city: e.city ?? placeLabel(g.place),
-      region: e.city ? undefined : placeRegion(g.place),
-      location: e.location ?? g.gps,
-      map: g.map ? { light: `/photos/${g.id}/map-light.webp`, dark: `/photos/${g.id}/map-dark.webp` } : undefined,
-    }))
-    .sort((a, b) => (b.takenAt ?? '').localeCompare(a.takenAt ?? ''));
+  const photos: Photo[] = [];
+  for (const { id, width, height, widths, color, takenAt, camera, gps, place, map } of generated) {
+    const edits = edited[id] ?? noEdits;
+    if (edits.hidden) continue;
+
+    const city = edits.city ?? placeLabel(place);
+    photos.push({
+      id,
+      width,
+      height,
+      widths,
+      color,
+      takenAt,
+      camera,
+      title: edits.title,
+      alt: edits.alt ?? edits.title ?? defaultAlt(takenAt, city),
+      city,
+      // The looked-up region might not match a city you set yourself.
+      region: edits.city ? undefined : placeRegion(place),
+      location: edits.location ?? gps,
+      map: map ? { light: `/photos/${id}/map-light.webp`, dark: `/photos/${id}/map-dark.webp` } : undefined,
+    });
+  }
+  return photos.sort((a, b) => (b.takenAt ?? '').localeCompare(a.takenAt ?? ''));
 }
 
+/** Alt text for a photo without any, e.g. "Photo in Ann Arbor, MI taken August 9, 2026". */
 function defaultAlt(takenAt: string | undefined, city: string | undefined): string {
-  const when = takenAt ? ` taken ${formatDate(takenAt)}` : '';
-  return `Photo${city ? ` in ${city}` : ''}${when}`;
+  let alt = 'Photo';
+  if (city) alt += ` in ${city}`;
+  if (takenAt) alt += ` taken ${formatDate(takenAt)}`;
+  return alt;
 }
 
 let cache: Photo[] | undefined;
@@ -146,7 +158,9 @@ export function cityPath(city: string): string {
 /** Cities with their photo counts, most photos first. */
 export function getCities(): { city: string; count: number }[] {
   const counts = new Map<string, number>();
-  for (const p of getPhotos()) if (p.city) counts.set(p.city, (counts.get(p.city) ?? 0) + 1);
+  for (const { city } of getPhotos()) {
+    if (city) counts.set(city, (counts.get(city) ?? 0) + 1);
+  }
   return [...counts]
     .map(([city, count]) => ({ city, count }))
     .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city));
@@ -173,10 +187,15 @@ export function widthAtLeast(photo: Photo, min: number): number {
 
 // Formatting ---------------------------------------------------------------
 
-/** Wall-clock parts of an ISO time, ignoring the viewer's time zone. */
-function wallClock(takenAt: string) {
-  const [, y, mo, d, h, mi] = takenAt.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)!.map(Number);
-  return new Date(Date.UTC(y, mo - 1, d, h, mi));
+/**
+ * The local date and time of a capture time, as if it were in UTC. Formatting the result
+ * in UTC shows the time where the photo was taken, whatever the build machine's time zone.
+ */
+function wallClock(takenAt: string): Date {
+  const [, year, month, day, hour, minute] = takenAt
+    .match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/)!
+    .map(Number);
+  return new Date(Date.UTC(year, month - 1, day, hour, minute));
 }
 
 export function formatDate(takenAt: string): string {
@@ -190,10 +209,12 @@ export function formatTime(takenAt: string): string {
 
 /** "UTC−4" from the capture time's offset, if it has one. */
 export function formatOffset(takenAt: string): string | undefined {
-  const m = takenAt.match(/([+-])(\d{2}):(\d{2})$/);
-  if (!m) return undefined;
-  const [, sign, hh, mm] = m;
-  return `UTC${sign === '-' ? '−' : '+'}${Number(hh)}${mm === '00' ? '' : `:${mm}`}`;
+  const match = takenAt.match(/([+-])(\d{2}):(\d{2})$/);
+  if (!match) return undefined;
+  const [, sign, hours, minutes] = match;
+  const displaySign = sign === '-' ? '−' : '+'; // a real minus sign, not a hyphen
+  const displayMinutes = minutes === '00' ? '' : `:${minutes}`;
+  return `UTC${displaySign}${Number(hours)}${displayMinutes}`;
 }
 
 export function formatShutter(seconds: number): string {
@@ -215,15 +236,24 @@ function titleBrand(name: string): string {
   return name.replace(/^([A-Z])([A-Z]+)\b/, (_, a: string, b: string) => a + b.toLowerCase());
 }
 
-/** Exposure settings as labelled values, e.g. { label: 'Aperture', value: 'f/5.6' }. */
-export function exposureSettings(camera: Photo['camera']): { label: string; value: string; note?: string }[] {
-  const settings: { label: string; value: string; note?: string }[] = [];
+/** A labelled camera setting, e.g. { label: 'Aperture', value: 'f/5.6' }. */
+export interface ExposureSetting {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+/** The exposure settings recorded by the camera, in the order they're shown. */
+export function exposureSettings(camera: Photo['camera']): ExposureSetting[] {
+  const settings: ExposureSetting[] = [];
   if (camera.focalLength) {
-    const equiv = camera.focalLength35mm && Math.abs(camera.focalLength35mm - camera.focalLength) > 1;
+    // Full-frame cameras report the same focal length twice, so only show the 35mm
+    // equivalent when it's different.
+    const showEquivalent = camera.focalLength35mm && Math.abs(camera.focalLength35mm - camera.focalLength) > 1;
     settings.push({
       label: 'Focal length',
       value: `${Number(camera.focalLength.toFixed(1))}mm`,
-      note: equiv ? `${camera.focalLength35mm}mm equiv.` : undefined,
+      note: showEquivalent ? `${camera.focalLength35mm}mm equiv.` : undefined,
     });
   }
   if (camera.aperture) settings.push({ label: 'Aperture', value: `f/${camera.aperture}` });

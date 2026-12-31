@@ -70,12 +70,12 @@ const { role } = Astro.props;
     padding-left: 1.1em;
   }
 
-  /* Drawn marker rather than a glyph, so it matches across fonts. */
+  /* Draw the marker instead of using a character, so it looks the same in any font. */
   .highlights li::before {
     content: '';
     position: absolute;
     left: 0;
-    /* Middle of the first line, whatever the line height (web vs print). */
+    /* The middle of the first line. The line height is different in print. */
     top: calc(0.5lh + 0.05em);
     width: 0.5em;
     height: max(0.065em, 0.5pt);
@@ -158,7 +158,7 @@ const { role } = Astro.props;
       margin-top: 0.25em;
     }
 
-    /* Slightly tighter bullets keep the whole resume on one page. */
+    /* Tighten the bullets so the whole resume fits on one page. */
     .highlights {
       gap: 0.1em;
     }

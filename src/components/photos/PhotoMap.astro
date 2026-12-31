@@ -1,8 +1,10 @@
 ---
-// Interactive MapLibre map of photo locations, with OpenFreeMap tiles (free, no key)
-// that follow the site's light/dark theme: grouped markers, popups linking to photos.
-// MapLibre (~1 MB) is only downloaded once the map scrolls into view. Photo pages
-// show a pre-rendered map image instead (see scripts/import-photos.mjs).
+// Interactive map of photo locations. Nearby photos are grouped into one marker, and
+// clicking a photo's marker opens a popup that links to it. The map uses MapLibre with
+// tiles from OpenFreeMap, which is free and doesn't need an API key, and follows the
+// site's light/dark theme. MapLibre is ~1 MB, so it's only downloaded when the map is
+// about to scroll into view. Photo pages show a pre-rendered map image instead (see
+// scripts/import-photos.mjs).
 import { imageUrl, type Photo, photoPath, widthAtLeast } from '../../lib/photos';
 
 interface Props {
@@ -32,9 +34,10 @@ const points = photos
 
 <script>
   import 'maplibre-gl/dist/maplibre-gl.css';
-  // MapLibre finds its worker next to its own file, which bundling breaks;
-  // emit the worker as an asset and point MapLibre at it.
+  // MapLibre looks for its worker next to its own file, but it isn't there after
+  // bundling. Import the worker's URL, so we can tell MapLibre where it is.
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+  import { currentTheme, onThemeChange, type Theme } from '../../scripts/theme';
 
   interface Point {
     id: string;
@@ -46,8 +49,7 @@ const points = photos
     label: string;
   }
 
-  import { currentTheme, onThemeChange, type Theme } from '../../scripts/theme';
-
+  // Keep these the same as MAP_STYLES in scripts/import-photos.mjs.
   const STYLES: Record<Theme, string> = {
     light: 'https://tiles.openfreemap.org/styles/positron',
     dark: 'https://tiles.openfreemap.org/styles/dark',
@@ -95,8 +97,8 @@ const points = photos
         map.fitBounds(bounds, { padding: 60, maxZoom: 12, animate: false });
       }
 
-      // Swapping the style drops our sources and layers; style.load re-adds them
-      // with the new theme's colors.
+      // Changing the style removes our source and layers. The style.load handler below
+      // adds them again, with the new theme's colors.
       onThemeChange((theme) => map.setStyle(STYLES[theme]));
 
       map.on('style.load', () => {
@@ -137,7 +139,7 @@ const points = photos
           filter: ['has', 'point_count'],
           layout: {
             'text-field': ['get', 'point_count_abbreviated'],
-            // Must be a font the tile server hosts; MapLibre's default isn't on OpenFreeMap.
+            // This has to be a font that OpenFreeMap hosts, and MapLibre's default isn't.
             'text-font': ['Noto Sans Bold'],
             'text-size': 12,
           },
@@ -184,9 +186,10 @@ const points = photos
     }
   }
 
-  /** A color token's value in the current theme (as rgb()), for MapLibre. */
+  /** Returns a color token's value in the current theme, in a format MapLibre can parse. */
   function themeColor(within: HTMLElement, token: string): string {
-    // Tokens are light-dark() pairs, which only resolve once applied to an element.
+    // Tokens are light-dark() pairs, which are only resolved to one color when they're
+    // applied to an element.
     const probe = document.createElement('span');
     probe.style.color = `var(${token})`;
     within.append(probe);

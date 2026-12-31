@@ -85,11 +85,15 @@ export const STORAGE_KEY = 'dev-fonts';
 /** CSS value for a candidate, e.g. `'Newsreader', serif`. */
 export const fontStack = (family: string, group: Group) => `'${family}', ${group.generic}`;
 
-/** One Google Fonts stylesheet for the families in some font stacks. The v1 API
- *  skips weights a family lacks, so every family can ask for the full range. */
+/** URL of a Google Fonts stylesheet with the first family in each of the font stacks. */
 export function stylesheetUrl(stacks: string[]) {
-  const families = stacks.map((stack) => /^'([^']+)'/.exec(stack)?.[1]).filter(Boolean);
+  // The v1 API ignores weights that a family doesn't have, so we can request the full
+  // range for all of them.
   const weights = '200,300,400,500,600,700,200i,300i,400i,500i,600i,700i';
-  const query = families.map((f) => `${f!.replaceAll(' ', '+')}:${weights}`).join('|');
-  return `https://fonts.googleapis.com/css?family=${query}&display=swap`;
+  const families: string[] = [];
+  for (const stack of stacks) {
+    const family = /^'([^']+)'/.exec(stack)?.[1];
+    if (family) families.push(`${family.replaceAll(' ', '+')}:${weights}`);
+  }
+  return `https://fonts.googleapis.com/css?family=${families.join('|')}&display=swap`;
 }

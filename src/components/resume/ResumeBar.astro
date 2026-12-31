@@ -2,8 +2,9 @@
 import SiteNav from '../SiteNav.astro';
 import ThemeToggle from '../ThemeToggle.astro';
 
-// Compact resume header that slides in once the masthead's name scrolls out of
-// view, and stays pinned to the top. Hidden (and inert) until then, and in print.
+// A compact resume header, pinned to the top of the window. It slides in when the name
+// in the masthead scrolls out of view, and is hidden (and inert) before that. It's never
+// printed.
 interface Props {
   name: string;
   headline: string;
@@ -47,9 +48,9 @@ const { name, headline, email, profiles } = Astro.props;
       this.#trigger = document.querySelector('[data-resume-bar-trigger]');
       if (!this.#trigger) return;
 
-      // Re-check on every scroll/resize frame rather than relying on
-      // IntersectionObserver, which only reports changes and can miss
-      // the trigger point when the scrollbar is dragged quickly.
+      // Check the position at most once per frame while scrolling or resizing. We
+      // don't use IntersectionObserver, because it only reports changes and can miss
+      // the trigger when the scrollbar is dragged quickly.
       const schedule = () => {
         if (!this.#frame) this.#frame = requestAnimationFrame(this.#update);
       };
@@ -64,7 +65,7 @@ const { name, headline, email, profiles } = Astro.props;
       cancelAnimationFrame(this.#frame);
     }
 
-    /** Shows the bar once the trigger has scrolled up underneath it. */
+    /** Shows the bar if the trigger has scrolled up past the bar's bottom edge. */
     #update = () => {
       this.#frame = 0;
       const show = this.#trigger!.getBoundingClientRect().bottom <= this.offsetHeight;
@@ -145,7 +146,7 @@ const { name, headline, email, profiles } = Astro.props;
     border-left: 1px solid var(--rule);
   }
 
-  /* Drop items as the bar narrows, least useful first. */
+  /* As the bar gets narrower, hide the least useful items first. */
   @media (max-width: 64rem) {
     .headline {
       display: none;
@@ -162,7 +163,8 @@ const { name, headline, email, profiles } = Astro.props;
     }
   }
 
-  /* Phones: name, PDF and the theme toggle; the full nav is at the top. */
+  /* On phones, only show the name, PDF link and theme toggle. The nav is still at
+     the top of the page. */
   @media (max-width: 30rem) {
     .inner {
       gap: var(--space-s);

@@ -28,7 +28,6 @@
 // Flags: --force (re-encode images), --no-geocode (skip place lookups),
 //        --no-maps (skip map images), --prune (remove photos whose originals
 //        are no longer in `dir`)
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -36,15 +35,16 @@ import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import exifr from 'exifr';
 import sharp from 'sharp';
-import { chromium } from 'playwright-core';
 import { parseDocument } from 'yaml';
+import { launchChromium } from '../src/lib/chromium.ts';
 
 const WIDTHS = [480, 960, 1600, 2400];
 const FALLBACK_WIDTH = 960;
-// effort 4 is ~3x faster than 6 for a barely different file size, but ~5x slower than 3
-// for files ~15% smaller. Encoding is most of the import's time.
+// Encoding takes up most of the import's time. Effort 4 is ~3x faster than 6, and the
+// files are barely larger. It's ~5x slower than 3, but the files are ~15% smaller.
 const AVIF = { quality: 55, effort: 4 };
-// Photos encoded at once; each encode is already multi-threaded.
+// How many photos to encode at once. This is low because each encode is already
+// multi-threaded.
 const CONCURRENCY = 4;
 const JPEG = { quality: 80, mozjpeg: true };
 
@@ -62,18 +62,36 @@ const yamlPath = new URL('src/data/photos.yaml', root);
 
 /** "2026:08:09 02:11:45" + "-04:00" -> "2026-08-09T02:11:45-04:00" */
 function captureTime(exif) {
-  // A string, as written by the camera: exifr is called with reviveValues: false.
+  // This is a string, as written by the camera, because exifr is called with
+  // reviveValues: false.
   const raw = exif.DateTimeOriginal;
   if (!raw) return undefined;
-  return raw.replace(/^(\d{4}):(\d{2}):(\d{2}) /, '$1-$2-$3T') + (exif.OffsetTimeOriginal ?? '');
+  const localTime = raw.replace(/^(\d{4}):(\d{2}):(\d{2}) /, '$1-$2-$3T');
+  const offset = exif.OffsetTimeOriginal ?? '';
+  return localTime + offset;
 }
 
-const pad = (n) => String(n).padStart(2, '0');
-const clean = (s) => (typeof s === 'string' && s.trim() ? s.trim() : undefined);
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
-/** An XMP ({ value }) or IPTC (string) text field; exifr leaves XML entities encoded. */
-const text = (v) => clean(typeof v === 'object' ? v?.value : v)?.replace(/&(amp|lt|gt|quot|apos);/g, (_, e) => ENTITIES[e]);
-const round = (n, places) => (typeof n === 'number' ? Number(n.toFixed(places)) : undefined);
+/** Trims a string. Returns undefined if it's blank or isn't a string. */
+function clean(value) {
+  if (typeof value !== 'string') return undefined;
+  return value.trim() || undefined;
+}
+
+const XML_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+/** Returns the text of an XMP or IPTC field, or undefined if it's missing or blank. */
+function metadataText(field) {
+  // exifr returns some XMP fields as objects with a `value`, and IPTC fields as strings.
+  const raw = typeof field === 'object' ? field?.value : field;
+  // exifr leaves XML entities encoded.
+  return clean(raw)?.replace(/&(amp|lt|gt|quot|apos);/g, (_, name) => XML_ENTITIES[name]);
+}
+
+/** Rounds a number to `places` decimals. Returns undefined if it isn't a number. */
+function round(value, places) {
+  if (typeof value !== 'number') return undefined;
+  return Number(value.toFixed(places));
+}
 
 function photoId(file, takenAt) {
   const stem = basename(file, extname(file))
@@ -81,6 +99,11 @@ function photoId(file, takenAt) {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
   return takenAt ? `${takenAt.slice(0, 10)}-${stem}` : stem;
+}
+
+/** Returns the location set in photos.yaml, or else the camera's GPS, if there is either. */
+function photoLocation(photo, edited) {
+  return edited.get(photo.id)?.location ?? photo.gps;
 }
 
 // Place lookup ---------------------------------------------------------------
@@ -92,7 +115,7 @@ let lastRequest = 0;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** City/state/country for a coordinate, via OpenStreetMap Nominatim. */
+/** Looks up the city, state and country at a coordinate with OpenStreetMap's Nominatim. */
 async function reverseGeocode({ lat, lon }) {
   const wait = lastRequest + 1100 - Date.now();
   if (wait > 0) await sleep(wait);
@@ -116,47 +139,60 @@ async function reverseGeocode({ lat, lon }) {
   };
 }
 
-/** Adds `place` to each photo with coordinates, reusing earlier lookups when possible. */
+/** Cache key for place lookups: the coordinates rounded to 3 decimals (about 100 m). */
+function placeKey({ lat, lon }) {
+  return `${lat.toFixed(3)},${lon.toFixed(3)}`;
+}
+
+/**
+ * Sets `place` on each photo that has a location, reusing earlier lookups when possible.
+ * Returns the number of new lookups.
+ */
 async function addPlaces(photos, edited) {
   const cache = new Map();
-  const key = ({ lat, lon }) => `${lat.toFixed(3)},${lon.toFixed(3)}`;
-  for (const photo of photos) if (photo.place) cache.set(key(photo.place), photo.place);
-
-  let looked = 0;
   for (const photo of photos) {
-    const coords = edited.get(photo.id)?.location ?? photo.gps;
+    if (photo.place) cache.set(placeKey(photo.place), photo.place);
+  }
+
+  let lookedUp = 0;
+  for (const photo of photos) {
+    const coords = photoLocation(photo, edited);
     if (!coords) {
       delete photo.place;
       continue;
     }
-    const cached = cache.get(key(coords));
+    const cached = cache.get(placeKey(coords));
     if (cached) {
       photo.place = { ...cached, lat: coords.lat, lon: coords.lon };
       continue;
     }
     try {
       photo.place = await reverseGeocode(coords);
-      cache.set(key(coords), photo.place);
-      looked++;
-      console.log(`  place ${photo.id}: ${[photo.place.city, photo.place.state, photo.place.country].filter(Boolean).join(', ')}`);
+      cache.set(placeKey(coords), photo.place);
+      lookedUp++;
+      const { city, state, country } = photo.place;
+      console.log(`  place ${photo.id}: ${[city, state, country].filter(Boolean).join(', ')}`);
     } catch (err) {
       console.warn(`  place ${photo.id}: lookup failed (${err.message}); will retry next run`);
     }
   }
-  return looked;
+  return lookedUp;
 }
 
 // Map images ----------------------------------------------------------------
 
-// Same map styles as the site's interactive map (src/components/photos/PhotoMap.astro).
+// Keep these the same as the interactive map's styles (src/components/photos/PhotoMap.astro).
 const MAP_STYLES = {
   light: 'https://tiles.openfreemap.org/styles/positron',
   dark: 'https://tiles.openfreemap.org/styles/dark',
 };
-// CSS pixels, rendered at 2x. As tall as the map on the photo page and wide enough
-// for its widest layout; narrower layouts crop the sides, keeping the photo centred.
+// Sizes are in CSS pixels, rendered at 2x. The height matches the map on the photo page,
+// and the width is enough for the page's widest layout. Narrower layouts crop the sides,
+// which keeps the photo's location centred.
 const MAP = { width: 1000, height: 192, zoom: 10, scale: 2 };
 const MAP_WEBP = { quality: 75 };
+// This is part of each map's key (see mapKey), so changing any of these settings, or
+// their names, makes the next import render every map again.
 const MAP_SETTINGS = JSON.stringify({ MAP_STYLES, MAP, MAP_WEBP });
 
 const MAPLIBRE = new URL('node_modules/maplibre-gl/dist/', root);
@@ -176,21 +212,13 @@ const MAP_PAGE = `<!doctype html>
     });
 </script>`;
 
-async function launchBrowser() {
-  const executablePath =
-    process.env.CHROMIUM_PATH ?? execFileSync('which', ['chromium'], { encoding: 'utf8' }).trim();
-  // A stray LD_LIBRARY_PATH can load libraries built against a different glibc
-  // than the browser's, which makes it exit at startup.
-  const { LD_LIBRARY_PATH: _ignored, ...env } = process.env;
-  return chromium.launch({ executablePath, env });
-}
-
 /** Renders the map at `coords` in each theme to public/photos/<id>/map-<theme>.webp. */
 async function renderMap(browser, id, { lat, lon }) {
   for (const [theme, style] of Object.entries(MAP_STYLES)) {
     const page = await browser.newPage({ viewport: { width: MAP.width, height: MAP.height }, deviceScaleFactor: MAP.scale });
     try {
-      // MapLibre comes from node_modules; tiles and styles from OpenFreeMap.
+      // Serve the page and MapLibre locally. Only the tiles and styles are fetched from
+      // OpenFreeMap.
       await page.route(`${MAP_ORIGIN}/**`, (route) => {
         const path = new URL(route.request().url()).pathname;
         return path === '/'
@@ -208,35 +236,47 @@ async function renderMap(browser, id, { lat, lon }) {
   }
 }
 
-/** Renders map images for photos with coordinates, unless they're up to date. */
+/** Identifies the settings and coordinates that a photo's map images were rendered with. */
+function mapKey({ lat, lon }) {
+  const hash = createHash('sha256').update(`${MAP_SETTINGS}${lat},${lon}`);
+  return hash.digest('base64url').slice(0, 16);
+}
+
+/** Whether a photo's map images exist for both themes. */
+async function mapImagesExist(id) {
+  const light = await exists(new URL(`${id}/map-light.webp`, outRoot));
+  const dark = await exists(new URL(`${id}/map-dark.webp`, outRoot));
+  return light && dark;
+}
+
+/**
+ * Renders map images for the photos that have a location, except those whose images are
+ * already up to date. Returns the number of photos whose maps were rendered.
+ */
 async function addMaps(photos, edited) {
-  const todo = [];
+  const outdated = [];
   for (const photo of photos) {
-    const coords = edited.get(photo.id)?.location ?? photo.gps;
+    const coords = photoLocation(photo, edited);
     if (!coords) {
       delete photo.map;
       continue;
     }
-    // Which settings and coordinates the images were made with.
-    const key = createHash('sha256').update(`${MAP_SETTINGS}${coords.lat},${coords.lon}`).digest('base64url').slice(0, 16);
-    const current =
-      photo.map === key &&
-      (await exists(new URL(`${photo.id}/map-light.webp`, outRoot))) &&
-      (await exists(new URL(`${photo.id}/map-dark.webp`, outRoot)));
-    if (!current) todo.push({ photo, coords, key });
+    const key = mapKey(coords);
+    const upToDate = photo.map === key && (await mapImagesExist(photo.id));
+    if (!upToDate) outdated.push({ photo, coords, key });
   }
-  if (!todo.length) return 0;
+  if (outdated.length === 0) return 0;
 
   let browser;
   try {
-    browser = await launchBrowser();
+    browser = await launchChromium();
   } catch (err) {
     console.warn(`  maps: couldn't start Chromium (${err.message}); set CHROMIUM_PATH, or use --no-maps`);
     return 0;
   }
   let rendered = 0;
   try {
-    for (const { photo, coords, key } of todo) {
+    for (const { photo, coords, key } of outdated) {
       try {
         await renderMap(browser, photo.id, coords);
         photo.map = key;
@@ -262,34 +302,47 @@ async function exists(url) {
 /** Runs `fn` over `items`, at most `limit` at a time. */
 async function pool(items, limit, fn) {
   const queue = [...items];
-  await Promise.all(
-    Array.from({ length: limit }, async () => {
-      for (let item; (item = queue.shift()); ) await fn(item);
-    }),
-  );
+  async function worker() {
+    while (queue.length > 0) {
+      await fn(queue.shift());
+    }
+  }
+  await Promise.all(Array.from({ length: limit }, worker));
 }
 
+// This is part of each photo's fingerprint, so changing any of these settings, or their
+// names, makes the next import encode every photo again.
 const ENCODING = JSON.stringify({ WIDTHS, FALLBACK_WIDTH, AVIF, JPEG });
 
+// JPEG segment markers (the byte after 0xff).
+const START_OF_SCAN = 0xda;
+const APP1 = 0xe1; // EXIF and XMP
+const APP13 = 0xed; // IPTC
+const COMMENT = 0xfe;
+const METADATA_MARKERS = [APP1, APP13, COMMENT];
+
 /**
- * Hash of what the encoded copies are made from: the JPEG without its EXIF, XMP, IPTC and
- * comment segments (which re-exports can rewrite without changing the pixels), plus the
- * orientation and the encoding settings.
+ * Hashes everything that affects a photo's encoded copies: the JPEG's image data, its
+ * orientation, and the encoding settings. The JPEG's metadata segments are left out,
+ * because exporting a photo again can rewrite them without changing the pixels.
  */
 function fingerprint(buf, orientation) {
   const hash = createHash('sha256').update(ENCODING).update(String(orientation ?? 1));
-  let i = 2; // after the start-of-image marker
-  while (i + 4 <= buf.length && buf[i] === 0xff) {
-    const marker = buf[i + 1];
-    if (marker === 0xda) break; // start of scan; the rest is image data
-    const end = i + 2 + buf.readUInt16BE(i + 2);
-    if (marker !== 0xe1 && marker !== 0xed && marker !== 0xfe) hash.update(buf.subarray(i, end));
-    i = end;
+  let offset = 2; // skip the start-of-image marker
+  // Each segment is 0xff, a marker byte, and a two-byte length that counts itself but
+  // not the marker.
+  while (offset + 4 <= buf.length && buf[offset] === 0xff) {
+    const marker = buf[offset + 1];
+    if (marker === START_OF_SCAN) break; // the rest of the file is image data
+    const end = offset + 2 + buf.readUInt16BE(offset + 2);
+    if (!METADATA_MARKERS.includes(marker)) hash.update(buf.subarray(offset, end));
+    offset = end;
   }
-  return hash.update(buf.subarray(i)).digest('base64url').slice(0, 22);
+  hash.update(buf.subarray(offset));
+  return hash.digest('base64url').slice(0, 22);
 }
 
-/** Reads a source's metadata, without decoding it. */
+/** Reads a JPEG's metadata, without decoding the image. */
 async function readSource(file) {
   const path = join(srcDir, file);
   const buf = await readFile(path);
@@ -304,27 +357,33 @@ async function readSource(file) {
     id: photoId(file, takenAt),
     hash: fingerprint(buf, exif.Orientation),
     // Apple Photos writes a photo's Title and Caption to XMP and IPTC when exporting.
-    title: text(exif.title) ?? text(exif.ObjectName),
-    alt: text(exif.description) ?? text(exif.Caption),
+    title: metadataText(exif.title) ?? metadataText(exif.ObjectName),
+    alt: metadataText(exif.description) ?? metadataText(exif.Caption),
   };
 }
 
 /** Writes the resized copies to public/photos/<id>/, replacing any there. */
 async function encode({ id, path }) {
-  // Auto-rotate so width/height match what's displayed.
+  // With no arguments, rotate() applies the EXIF orientation.
   const image = sharp(path).rotate();
-  const { width, height } = await image.metadata().then((m) =>
-    (m.orientation ?? 1) >= 5 ? { width: m.height, height: m.width } : m,
-  );
-  const widths = WIDTHS.filter((w) => w < width).concat(width > WIDTHS.at(-1) ? [] : [width]);
+  // metadata() describes the file before rotation. Orientations 5 to 8 turn the photo on
+  // its side, so its displayed width is the stored height.
+  const stored = await image.metadata();
+  const onItsSide = (stored.orientation ?? 1) >= 5;
+  const width = onItsSide ? stored.height : stored.width;
+  const height = onItsSide ? stored.width : stored.height;
 
-  // Write to a temporary folder and swap it in, so an interrupted run never leaves a
-  // half-written one behind.
+  // Never upscale: a photo narrower than the largest width gets a copy at its own width.
+  const widths = WIDTHS.filter((w) => w < width);
+  if (width <= WIDTHS.at(-1)) widths.push(width);
+
+  // Write to a temporary folder and then rename it, so an interrupted run never leaves
+  // a half-written photo folder behind.
   const tmp = new URL(`.${id}.tmp/`, outRoot);
   await rm(tmp, { recursive: true, force: true });
   await mkdir(tmp, { recursive: true });
   const out = (name) => fileURLToPath(new URL(name, tmp));
-  // sharp drops all metadata (EXIF, GPS, XMP) by default, so outputs carry none.
+  // sharp drops all metadata (EXIF, GPS, XMP) from its output by default.
   const [{ dominant }] = await Promise.all([
     image.clone().stats(),
     ...widths.map((w) => image.clone().resize({ width: w }).avif(AVIF).toFile(out(`${w}.avif`))),
@@ -341,11 +400,12 @@ async function encode({ id, path }) {
   await rm(dir, { recursive: true, force: true });
   await rename(tmp, dir);
 
-  const color = `#${[dominant.r, dominant.g, dominant.b].map((c) => pad(c.toString(16))).join('')}`;
+  const hexChannels = [dominant.r, dominant.g, dominant.b].map((c) => c.toString(16).padStart(2, '0'));
+  const color = `#${hexChannels.join('')}`;
   return { width, height, widths, color };
 }
 
-/** The generated record for a photo. */
+/** Builds a photo's record for photos.generated.json. */
 function describe({ id, file, hash, exif, takenAt }, { width, height, widths, color }) {
   const gps =
     typeof exif.latitude === 'number' && typeof exif.longitude === 'number'
@@ -411,12 +471,14 @@ let encoded = 0;
 let failed = 0;
 await pool(sources, CONCURRENCY, async (src) => {
   const prev = byId.get(src.id);
-  let pixels = prev;
-  if (force || prev?.sourceHash !== src.hash || !(await exists(new URL(`${src.id}/`, outRoot)))) {
+  const upToDate = prev?.sourceHash === src.hash && (await exists(new URL(`${src.id}/`, outRoot)));
+  // The dimensions, widths and color of the encoded copies.
+  let copies = prev;
+  if (force || !upToDate) {
     try {
-      pixels = await encode(src);
+      copies = await encode(src);
       encoded++;
-      console.log(`  wrote ${src.id} (${pixels.widths.join(', ')})`);
+      console.log(`  wrote ${src.id} (${copies.widths.join(', ')})`);
     } catch (err) {
       // Keep whatever was published before, and try again next run.
       failed++;
@@ -424,16 +486,26 @@ await pool(sources, CONCURRENCY, async (src) => {
       return;
     }
   }
-  // Keep the previous lookup; addPlaces() decides whether it's still valid.
-  // Likewise for its map; addMaps() re-renders it if needed.
-  byId.set(src.id, { ...describe(src, pixels), place: prev?.place, map: prev?.map });
+  // Keep the previous place and map for now. addPlaces() and addMaps() replace them if the
+  // photo's location has changed.
+  byId.set(src.id, { ...describe(src, copies), place: prev?.place, map: prev?.map });
 });
 console.log(`Encoded ${encoded}, unchanged ${sources.length - encoded - failed}${failed ? `, failed ${failed}` : ''}.`);
 
-/** A photos.yaml entry you haven't filled in. */
-const isStub = (entry = {}) => Object.values(entry).every((v) => v === '' || v == null);
+/** Whether a photos.yaml entry is missing or hasn't been filled in. */
+function isStub(entry = {}) {
+  return Object.values(entry).every((v) => v === '' || v == null);
+}
 
-// Photos imported before that aren't in this folder (or whose date or file name changed).
+/** Adds or replaces a photo's entry in photos.yaml, with one field per line. */
+function setYamlEntry(id, fields) {
+  const entry = doc.createNode(fields);
+  entry.flow = false;
+  doc.set(id, entry);
+}
+
+// Find photos from earlier imports whose originals aren't in this folder. A photo also
+// ends up here if its date or file name changed, because that gives it a new id.
 const present = new Set(sources.map((s) => s.id));
 const missing = [...byId.values()].filter((p) => !present.has(p.id));
 if (missing.length && !prune) {
@@ -453,8 +525,8 @@ if (prune) {
 
 const generated = [...byId.values()].sort((a, b) => (a.takenAt ?? '').localeCompare(b.takenAt ?? ''));
 if (geocode) {
-  const looked = await addPlaces(generated, edited);
-  if (looked) console.log(`Looked up ${looked} place${looked === 1 ? '' : 's'} (data © OpenStreetMap contributors).`);
+  const lookedUp = await addPlaces(generated, edited);
+  if (lookedUp) console.log(`Looked up ${lookedUp} place${lookedUp === 1 ? '' : 's'} (data © OpenStreetMap contributors).`);
 }
 if (maps) {
   const rendered = await addMaps(generated, edited);
@@ -464,21 +536,20 @@ await mkdir(new URL('src/data/', root), { recursive: true });
 await writeFile(generatedPath, JSON.stringify(generated, null, 2) + '\n');
 
 // Add stubs for new photos to the hand-edited YAML, keeping existing entries and comments.
-// Stubs you haven't filled in pick up the title and caption from Photos.
+// Existing stubs that you haven't filled in get the photo's Title and Caption from Photos.
 let added = 0;
 for (const { id, title, alt } of sources) {
   if (!byId.has(id)) continue; // failed to import
   if (!doc.has(id)) {
-    const entry = doc.createNode({ title: title ?? '', alt: alt ?? '', city: '' });
-    entry.flow = false;
-    doc.set(id, entry);
+    setYamlEntry(id, { title: title ?? '', alt: alt ?? '', city: '' });
     added++;
   } else if ((title || alt) && isStub(edited.get(id))) {
-    const entry = doc.createNode({ title: '', alt: '', city: '', ...edited.get(id), ...(title && { title }), ...(alt && { alt }) });
-    entry.flow = false;
-    doc.set(id, entry);
+    const fields = { title: '', alt: '', city: '', ...edited.get(id) };
+    if (title) fields.title = title;
+    if (alt) fields.alt = alt;
+    setYamlEntry(id, fields);
   }
 }
 await writeFile(yamlPath, doc.toString());
-console.log(`Done. ${added} new entr${added === 1 ? 'y' : 'ies'} in src/data/photos.yaml.`);
+console.log(`Done. ${added} new ${added === 1 ? 'entry' : 'entries'} in src/data/photos.yaml.`);
 if (failed) process.exitCode = 1;

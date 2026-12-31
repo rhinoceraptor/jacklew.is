@@ -1,5 +1,5 @@
-// Finds and validates cover letters. They live outside this (public) repo, in
-// COVER_LETTERS_DIR (environment or .env; default: ../cover-letters).
+// Finds and validates cover letters. This repo is public, so they're kept outside it, in
+// the folder set by COVER_LETTERS_DIR in the environment or .env (default: ../cover-letters).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -11,7 +11,7 @@ const FILE = /^(\d{4}-\d{2}-\d{2})-.+\.md$/;
 const FrontMatter = z.strictObject({
   company: z.string(),
   role: z.string().optional(),
-  /** Address block, one line per line; defaults to the company. */
+  /** Address block, which can span several lines; defaults to the company. */
   recipient: z.string().optional(),
   greeting: z.string().default('Dear Hiring Manager,'),
   closing: z.string().default('Sincerely,'),

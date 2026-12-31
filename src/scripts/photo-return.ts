@@ -5,13 +5,14 @@ const KEY = 'photos:return';
 interface Return {
   path: string;
   y: number;
-  /** Set when leaving via Back, so the listing knows to restore its scroll. */
+  /** Whether the listing should restore its scroll position. Set by the Back link. */
   restore?: boolean;
 }
 
 function read(): Return | undefined {
   try {
-    return JSON.parse(sessionStorage.getItem(KEY) ?? 'null') ?? undefined;
+    const saved = sessionStorage.getItem(KEY);
+    return saved ? JSON.parse(saved) : undefined;
   } catch {
     return undefined;
   }
@@ -23,7 +24,10 @@ function write(value: Return) {
   } catch {}
 }
 
-/** Call on listing pages: records this page on leave, restores scroll on return. */
+/**
+ * Records this page and its scroll position when the visitor leaves, and restores the
+ * scroll position if they come back with a photo's Back link. Call it on listing pages.
+ */
 export function trackListing() {
   const saved = read();
   if (saved?.restore && saved.path === location.pathname) {
@@ -33,7 +37,7 @@ export function trackListing() {
   addEventListener('pagehide', () => write({ path: location.pathname, y: scrollY }));
 }
 
-/** Call on photo pages: points the Back link at the listing it came from. */
+/** Points the Back link at the listing the visitor came from. Call it on photo pages. */
 export function wireBackLink(link: HTMLAnchorElement) {
   const saved = read();
   if (saved) link.href = saved.path;

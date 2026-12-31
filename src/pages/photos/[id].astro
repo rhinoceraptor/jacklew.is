@@ -1,6 +1,6 @@
 ---
-// Permalink for one photo: the photo, when and where it was taken, and the
-// camera settings. The grid links here, with a view transition between them.
+// The page for one photo: the photo, when and where it was taken, and the camera
+// settings. A view transition animates the photo between the grid and this page.
 import type { GetStaticPaths } from 'astro';
 import PhotoImage from '../../components/photos/PhotoImage.astro';
 import ThemeToggle from '../../components/ThemeToggle.astro';
@@ -22,7 +22,7 @@ export const getStaticPaths = (() => {
   const photos = getPhotos();
   return photos.map((photo, i) => ({
     params: { id: photo.id },
-    // Same order as the grid (newest first): previous is to the left, next to the right.
+    // Photos are in the same order as the grid, newest first, so `previous` is newer.
     props: { photo, previous: photos[i - 1], next: photos[i + 1] },
   }));
 }) satisfies GetStaticPaths;
@@ -144,7 +144,7 @@ const offset = takenAt && formatOffset(takenAt);
       {
         map && (
           <figure class="mini-map">
-            {/* Rendered by the import script; CSS shows the one for the current theme. */}
+            {/* Both images are rendered by the import script. CSS hides the one that doesn't match the theme. */}
             <div class="map">
               {(['light', 'dark'] as const).map((theme) => (
                 <img
@@ -183,31 +183,32 @@ const offset = takenAt && formatOffset(takenAt);
   const back = document.querySelector<HTMLAnchorElement>('[data-back]')!;
   wireBackLink(back);
 
-  // Full-screen view: the photo opens a modal <dialog>; Esc, the X, or a click
-  // on the photo or the black around it closes it. The X shows while the mouse moves.
+  // Full-screen view. Clicking the photo opens a modal <dialog>, which is closed by Esc,
+  // the X, or a click anywhere else in it. The X is hidden until the mouse moves.
   const lightbox = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
   const expand = document.querySelector<HTMLButtonElement>('[data-expand]')!;
   const pageImg = expand.querySelector('img')!;
   const fullImg = lightbox.querySelector('img')!;
   const transitionName = pageImg.style.viewTransitionName;
 
-  let idle: ReturnType<typeof setTimeout>;
+  let hideTimer: ReturnType<typeof setTimeout>;
   const showControls = () => {
     lightbox.classList.add('controls');
-    clearTimeout(idle);
-    idle = setTimeout(() => lightbox.classList.remove('controls'), 2000);
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => lightbox.classList.remove('controls'), 2000);
   };
 
-  // The photo morphs between its place on the page and full screen: the page
-  // photo's view-transition-name moves to whichever image is showing.
+  // Animates the photo between its place on the page and full screen. The browser matches
+  // the two images by view-transition-name, so `update` has to move the name from one
+  // image to the other.
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const morph = (update: () => void) => {
     if (!document.startViewTransition || reducedMotion.matches) return update();
     document.startViewTransition(update);
   };
 
-  // Start loading the full-size image as soon as it's likely to be wanted, so
-  // the transition doesn't animate into an empty frame.
+  // Start loading the full-size image when the visitor points at or focuses the photo, so
+  // that it's usually ready before they open it.
   const preload = () => {
     fullImg.loading = 'eager';
   };
@@ -216,9 +217,12 @@ const offset = takenAt && formatOffset(takenAt);
 
   const open = async () => {
     preload();
-    // Usually instant (preloaded on hover); on a slow connection, show it's working.
+    // Wait for the image so the transition doesn't animate into an empty frame, but open
+    // anyway after 1.5 seconds, or if the image fails to load.
     expand.style.cursor = 'progress';
-    await Promise.race([fullImg.decode().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+    const decoded = fullImg.decode().catch(() => {});
+    const timeout = new Promise((resolve) => setTimeout(resolve, 1500));
+    await Promise.race([decoded, timeout]);
     expand.style.cursor = '';
     morph(() => {
       pageImg.style.viewTransitionName = 'none';
@@ -237,12 +241,12 @@ const offset = takenAt && formatOffset(takenAt);
 
   expand.addEventListener('click', open);
   lightbox.querySelector('[data-close]')!.addEventListener('click', close);
-  // Esc would close the dialog instantly; animate it like the other ways out.
+  // By default Esc closes the dialog without the animation, so handle it ourselves.
   lightbox.addEventListener('cancel', (e) => {
     e.preventDefault();
     close();
   });
-  // A click on the photo or the black around it closes too (the X handles itself).
+  // Close on a click on the photo or the black around it. The X has its own listener.
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox || e.target === fullImg) close();
   });
@@ -253,10 +257,10 @@ const offset = takenAt && formatOffset(takenAt);
   // mouse is over the photo; see [data-overlap] in the styles.
   const figure = document.querySelector<HTMLElement>('figure.photo')!;
   const checkOverlap = () => {
-    const img = figure.querySelector('img')!.getBoundingClientRect();
+    const photo = figure.querySelector('img')!.getBoundingClientRect();
     const covered = [...figure.querySelectorAll('.step a')].some((a) => {
-      const r = a.getBoundingClientRect();
-      return r.left < img.right && r.right > img.left;
+      const button = a.getBoundingClientRect();
+      return button.left < photo.right && button.right > photo.left;
     });
     figure.toggleAttribute('data-overlap', covered);
   };
@@ -307,7 +311,7 @@ const offset = takenAt && formatOffset(takenAt);
     display: grid;
     /* The photo's own padding spaces it from the details below. */
     column-gap: var(--space-l);
-    /* Phones scroll as usual; leave room at the end (the layout adds none). */
+    /* Bare pages get no padding from the layout, so add some below the details. */
     padding-bottom: var(--space-xl);
   }
 
@@ -326,8 +330,7 @@ const offset = takenAt && formatOffset(takenAt);
     border-radius: 2px;
   }
 
-  /* Sized to the photo, so its focus ring (e.g. after closing full screen
-     with the keyboard) hugs the image. */
+  /* Fit the button to the photo, so its focus ring outlines the image. */
   .expand {
     display: grid;
     width: fit-content;
@@ -422,9 +425,8 @@ const offset = takenAt && formatOffset(takenAt);
     }
   }
 
-  /* Previous/next: round buttons over the photo's edges. */
-  /* An overlay on the figure, so it doesn't take a grid row and push the
-     photo off-centre. */
+  /* Previous/next buttons. Their nav is absolutely positioned over the figure,
+     because taking up a grid row would push the photo off-centre. */
   .step {
     position: absolute;
     inset: 0;
@@ -452,7 +454,8 @@ const offset = takenAt && formatOffset(takenAt);
     opacity: 1;
   }
 
-  /* Over the photo itself: only while the mouse is on it (or keyboard focus). */
+  /* When the buttons cover the photo, hide them unless the mouse is over it or
+     a button has keyboard focus. */
   .photo[data-overlap]:not(:hover) {
     --step-opacity: 0;
   }
@@ -533,7 +536,7 @@ const offset = takenAt && formatOffset(takenAt);
     display: var(--dark-only);
   }
 
-  /* The marker, drawn here so it follows the theme's colors. */
+  /* The marker is drawn here, not in the image, so it uses the theme's colors. */
   .map::after {
     content: '';
     position: absolute;
@@ -570,7 +573,7 @@ const offset = takenAt && formatOffset(takenAt);
       height: 100dvh;
     }
 
-    /* Starts below the theme toggle, so scrolled details never slide under it. */
+    /* Start below the theme toggle, so the details don't scroll under it. */
     .details {
       max-height: calc(100dvh - var(--space-xl));
       margin-top: var(--space-xl);

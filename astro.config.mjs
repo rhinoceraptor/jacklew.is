@@ -5,20 +5,19 @@ import fontPicker from './src/dev/font-picker/integration';
 import resumePdf from './src/integrations/resume-pdf';
 import { copyCommands } from './src/markdown/copy-commands';
 
-// Fonts are open source (OFL) and come from their Fontsource npm packages, so they're
-// pinned in the lockfile and builds never need the network. Latin subset only.
+// Path to a font file in a Fontsource npm package. Using the packages pins the fonts in the
+// lockfile and means that builds don't need the network. We only use the Latin subsets.
 /** @param {string} pkg @param {string} file */
 const fontFile = (pkg, file) => `@fontsource${pkg}/files/${file}.woff2`;
 
 export default defineConfig({
   site: 'https://jacklew.is',
   trailingSlash: 'ignore',
-  // A dev toolbar app for trying free fonts and cover letter previews (both dev server
-  // only), and the resume PDF.
+  // The font picker and cover letter previews only run in the dev server.
   integrations: [fontPicker(), coverLetters(), resumePdf()],
   env: {
     schema: {
-      // Google Analytics measurement ID; analytics stay off until it's set (see README.md).
+      // Google Analytics measurement ID. Analytics are off unless this is set (see README.md).
       PUBLIC_GA_MEASUREMENT_ID: envField.string({
         context: 'client',
         access: 'public',
@@ -34,7 +33,8 @@ export default defineConfig({
       cssVariable: '--font-source-serif',
       fallbacks: ['Georgia', 'serif'],
       options: {
-        // The optical-size builds: letterforms adapt from small captions to large headings.
+        // The "opsz" files support optical sizing, which adjusts the letter shapes to suit
+        // the font size.
         variants: [
           { weight: '200 900', style: 'normal', src: [fontFile('-variable/source-serif-4', 'source-serif-4-latin-opsz-normal')] },
           { weight: '200 900', style: 'italic', src: [fontFile('-variable/source-serif-4', 'source-serif-4-latin-opsz-italic')] },

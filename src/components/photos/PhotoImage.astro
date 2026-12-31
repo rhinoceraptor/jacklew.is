@@ -6,7 +6,10 @@ interface Props {
   sizes: string;
   /** Eager-load and prioritize, for the main image on a page. */
   priority?: boolean;
-  /** Morph between pages with view transitions; names must be unique per page. */
+  /**
+   * Animate the photo between pages with a view transition. Turn this off if the page
+   * already shows the same photo, because transition names must be unique on a page.
+   */
   transition?: boolean;
   class?: string;
 }

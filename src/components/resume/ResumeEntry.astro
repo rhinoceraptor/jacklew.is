@@ -1,6 +1,6 @@
 ---
-// Heading for a resume entry (a role or a degree): "Title, Organization" with
-// the dates and place on a line below. Shared so both read and print alike.
+// Heading for a resume entry (a role or a degree): "Title, Organization", with the dates
+// and location on the line below.
 import { formatPeriod, periodDatetime } from '../../lib/resume';
 
 interface Props {
@@ -26,7 +26,7 @@ const { title, organization, via, start, end, location } = Astro.props;
   <p class="meta ui-text">
     <span class="dates">
       <time datetime={periodDatetime(start)}>{formatPeriod(start)}</time>
-      {/* Explicit spaces: line breaks around a bare "–" get collapsed. */}
+      {/* The spaces are explicit because Astro removes the line breaks around a bare "–". */}
       {' – '}
       {end ? <time datetime={periodDatetime(end)}>{formatPeriod(end)}</time> : 'Present'}
     </span>
@@ -55,7 +55,8 @@ const { title, organization, via, start, end, location } = Astro.props;
     font-size: 0.8em;
   }
 
-  /* Dates and place separated by space alone: the dates already use a dash. */
+  /* Separate the dates and location with only a gap, because the dates already
+     contain a dash. */
   .meta {
     display: flex;
     flex-wrap: wrap;
@@ -69,7 +70,7 @@ const { title, organization, via, start, end, location } = Astro.props;
     white-space: nowrap;
   }
 
-  /* Place matters less than dates to most readers; a step smaller. */
+  /* Smaller than the dates, because it matters less to most readers. */
   .location {
     font-size: 0.88em;
   }
@@ -79,7 +80,7 @@ const { title, organization, via, start, end, location } = Astro.props;
       gap: 0.1em;
     }
 
-    /* Small and quiet on paper. */
+    /* Make these less prominent when printed. */
     .meta {
       color: var(--ink-faint);
       font-size: 7.5pt;

@@ -1,8 +1,9 @@
 ---
-// Justified grid in CSS alone: full-width rows, each photo at its own aspect
-// ratio. Flexbox fills each row with photos at a starting height, then grows
-// them to fill the width; starting below the target height (--row) leaves room
-// for one more photo per row, so rows end up near the target rather than above it.
+// A justified grid made with only CSS: every row fills the width, and every photo
+// keeps its aspect ratio. Flexbox fits as many photos as it can into each row at a
+// starting height, then grows them to fill the width. The starting height is lower
+// than the target height (--row), so that rows end up close to the target after
+// growing, instead of taller than it.
 import { type Photo, photoPath } from '../../lib/photos';
 import PhotoImage from './PhotoImage.astro';
 
@@ -29,9 +30,9 @@ const { photos } = Astro.props;
 <style>
   .grid {
     --row: clamp(18rem, 44vw, 34rem);
-    /* Fraction of --row photos start at. Rows grow from here to fill the width,
-       so lower means more, shorter photos per row; 0.7 kept rows closest to
-       --row for a mix of landscape and portrait photos. */
+    /* The starting height, as a fraction of --row. Lower values put more photos
+       in each row and make them shorter. 0.7 kept rows closest to --row for a mix
+       of landscape and portrait photos. */
     --start: 0.7;
     display: flex;
     flex-wrap: wrap;
@@ -45,9 +46,9 @@ const { photos } = Astro.props;
   }
 
   li {
-    /* Scaled up so a row's grow factors always sum to >= 1: flexbox only
-       hands out that fraction of the free space when the sum is below 1,
-       which left a lone portrait photo short of the row's width. */
+    /* Multiplied by 1000 so a row's grow factors always add up to at least 1.
+       When they add up to less, flexbox only distributes that fraction of the
+       free space, so a portrait photo alone in a row didn't fill the width. */
     flex-grow: calc(var(--ar) * 1000);
     flex-basis: calc(var(--ar) * var(--row) * var(--start));
     aspect-ratio: var(--ar);

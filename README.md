@@ -7,8 +7,8 @@ static site, with hand-written CSS and no UI framework.
 
 With [Nix](https://nixos.org), `nix develop` gives a shell with Node 26, pnpm and Chromium
 (pinned by `flake.lock`); with [direnv](https://direnv.net), run `direnv allow` once and you get
-them whenever you `cd` into the repo. Without it, install Node 26, pnpm (versions are in `package.json`) and
-Chromium yourself.
+them whenever you `cd` into the repo. Without Nix, install Node 26, pnpm (versions are in
+`package.json`) and Chromium yourself.
 
 ```sh
 pnpm install
@@ -30,7 +30,7 @@ paste in the hash from the error.
 | `src/pages/` | Routes: home, `/blog/`, posts at `/YYYY/MM/<slug>/`, `/photos/…`, `/resume/`, feed, sitemap |
 | `src/layouts/Base.astro` | Page shell: head metadata, top bar, footer |
 | `src/components/` | Resume, photo and shared components |
-| `src/styles/` | Design tokens (`tokens.css`), base styles, blog prose, fonts |
+| `src/styles/` | Design tokens (`tokens.css`), base styles, blog prose, print styles |
 | `src/data/resume.yaml` | Resume content (validated by `src/lib/resume.ts`) |
 | `src/content/posts/` | Blog posts, with their images in `images/<slug>/` |
 | `src/data/photos.yaml` | Your notes on each photo: title, alt text, city, location |
@@ -119,14 +119,15 @@ photo's date or file name gives it a new id, so its old entry turns up as orphan
 
 ## Fonts
 
-Adobe's Source family: Source Serif for all text and Source Code Pro for tech stacks. Both are open source (SIL Open Font License), installed from their Fontsource
-npm packages and set up in the `fonts` section of `astro.config.mjs`; Astro self-hosts them with
+The site uses Adobe's Source family: Source Serif for all text and Source Code Pro for code and
+tech stacks. Both are open source (SIL Open Font License), installed from their Fontsource npm
+packages and set up in the `fonts` section of `astro.config.mjs`; Astro self-hosts them with
 metric-matched fallbacks. The families used by each role are set in `src/styles/tokens.css`.
 
 To try other fonts, open **Fonts** in the dev toolbar (`pnpm dev` only). It lists free
 candidates for headings, text, labels and mono, loads them from Google Fonts on demand, and
-remembers your picks in the browser; `/demo` (dev only) shows sample text in every role. The list is in `src/dev/font-picker/fonts.ts`; to make a
-pick permanent, install its Fontsource package and add it to `fonts` in `astro.config.mjs`.
+remembers your picks in the browser; `/demo` (dev only) shows sample text in every role. The list
+is in `src/dev/font-picker/fonts.ts`; to make a pick permanent, install its Fontsource package and add it to `fonts` in `astro.config.mjs`.
 
 ## Analytics
 
@@ -152,7 +153,7 @@ set at build time, and never loads in `pnpm dev`. To turn it on:
 ## Deployment
 
 `.github/workflows/deploy.yml` builds with Nix (`nix build .#check .#site`) and publishes to
-GitHub Pages on every push to `master`. To update Node, pnpm and Chromium, run
+GitHub Pages on every push to `main`. To update Node, pnpm and Chromium, run
 `nix flake update` (and bump `packageManager`/`engines` in `package.json` to match).
 In the repo's Settings → Pages, set the source to "GitHub Actions" and the custom domain to
 `jacklew.is`. Old URLs from the Jekyll site redirect to their new homes.

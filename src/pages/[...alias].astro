@@ -1,7 +1,7 @@
 ---
-// Redirect pages for posts' old URLs (their `aliases`), e.g. /keyboard/ ->
-// /2016/10/keyboard/. Plain HTML, so they work on any static host; a host
-// with real redirect rules can replace them with 301s later.
+// Redirects posts' old URLs (their `aliases`) to their current ones, e.g. /keyboard/ ->
+// /2016/10/keyboard/. These are HTML pages with a meta refresh, because GitHub Pages
+// doesn't support redirect rules.
 import type { GetStaticPaths } from 'astro';
 import { getPosts, postPath } from '../lib/posts';
 

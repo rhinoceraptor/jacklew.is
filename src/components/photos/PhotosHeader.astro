@@ -61,8 +61,8 @@ const total = getPhotos().length;
     margin-left: auto;
   }
 
-  /* Wider screens: tags wrap within their own column so Grid/Map keeps its
-     place at the top right instead of dropping to a row of its own. */
+  /* On wider screens, wrap the tags within their own column, so Grid/Map stays
+     at the top right instead of moving to its own row. */
   @media (min-width: 40rem) {
     .photos-header {
       flex-wrap: nowrap;

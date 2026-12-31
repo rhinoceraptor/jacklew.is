@@ -22,6 +22,7 @@
 <script>
   import { currentTheme, onThemeChange, setTheme, type Theme } from '../scripts/theme';
 
+  // Keep these the same as --paper in src/styles/tokens.css.
   const PAPER: Record<Theme, string> = { light: '#fbfaf6', dark: '#151513' };
 
   class ThemeToggle extends HTMLElement {
@@ -31,7 +32,7 @@
       const button = this.querySelector('button')!;
       const sync = (theme: Theme) => {
         button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-        // Browser UI color (e.g. mobile address bar) follows the chosen theme too.
+        // Update the color of the browser's own UI, such as the address bar on phones.
         for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
           meta.content = PAPER[theme];
         }

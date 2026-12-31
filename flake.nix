@@ -7,7 +7,8 @@
     { self, nixpkgs }:
     let
       inherit (nixpkgs) lib;
-      # Chromium for printing the resume PDF
+      # Linux only, because nixpkgs doesn't package Chromium for macOS, and we need it to
+      # print the resume PDF.
       systems = [
         "x86_64-linux"
         "aarch64-linux"
@@ -21,7 +22,8 @@
           nodejs = pkgs.nodejs_26;
           pnpm = pkgs.pnpm_12;
 
-          # Only what the build reads, so editing the README or CI doesn't rebuild the site.
+          # Only include files the build reads, so editing the README or CI config doesn't
+          # rebuild the site.
           src = lib.fileset.toSource {
             root = ./.;
             fileset = lib.fileset.unions [

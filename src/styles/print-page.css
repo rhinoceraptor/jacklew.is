@@ -1,4 +1,4 @@
-/* One Letter page with print-sized type: the resume and cover letters. */
+/* Print styles for the resume and cover letters, sized to fit on one Letter page. */
 @media print {
   @page {
     size: letter;

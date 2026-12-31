@@ -3,13 +3,19 @@
 import type { APIRoute } from 'astro';
 import { getPosts, postExcerpt, postPath } from '../lib/posts';
 
-const escape = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!);
+function escapeXml(s: string): string {
+  return s
+    .replaceAll('&', '&amp;') // first, so it doesn't escape the entities added below
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts();
   const feedUrl = new URL('/feed.xml', site);
-  // The Jekyll feed's id; readers that key on it keep treating this as the same feed.
+  // This is the id of the old Jekyll feed, so that feed readers treat this as the same feed.
   const feedId = 'https://www.jacklew.is/feed.xml';
   const updated = posts[0]?.data.date ?? new Date();
 
@@ -17,13 +23,13 @@ export const GET: APIRoute = async ({ site }) => {
     const url = new URL(postPath(post), site).href;
     const date = post.data.date.toISOString();
     return `  <entry>
-    <title type="html">${escape(post.data.title)}</title>
+    <title type="html">${escapeXml(post.data.title)}</title>
     <link href="${url}" rel="alternate" type="text/html"/>
-    <id>${escape(post.data.feedId ?? url)}</id>
+    <id>${escapeXml(post.data.feedId ?? url)}</id>
     <published>${date}</published>
     <updated>${date}</updated>
-    <summary type="html">${escape(postExcerpt(post))}</summary>
-    <content type="html" xml:base="${url}">${escape(post.rendered?.html ?? '')}</content>
+    <summary type="html">${escapeXml(postExcerpt(post))}</summary>
+    <content type="html" xml:base="${url}">${escapeXml(post.rendered?.html ?? '')}</content>
   </entry>`;
   });
 

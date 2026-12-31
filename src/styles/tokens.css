@@ -1,8 +1,6 @@
 :root {
-  /* Type families, loaded by Astro (see `fonts` in astro.config.mjs), which also
-     sets up metric-matched fallbacks while they load. Source Serif throughout,
-     Source Code Pro for code-like text (tech stacks). UI text (labels, dates,
-     nav) follows --font-text. */
+  /* Font families. Astro loads these (see `fonts` in astro.config.mjs) and
+     generates fallbacks with matching metrics to show while they load. */
   --font-display: var(--font-source-serif);
   --font-text: var(--font-source-serif);
   --font-ui: var(--font-text);
@@ -32,30 +30,32 @@
 
   --measure: 42rem;
   --page-width: 52rem;
-  /* Wide pages (photos) and the top bar on every page, so it never shifts. */
+  /* The width of photo pages, and of the top bar on every page, so that it doesn't
+     move when you navigate between them. */
   --wide-width: 80rem;
   --gutter: clamp(1rem, 4vw, 2rem);
   --radius: 4px;
 
-  /* Color: warm paper and ink, one restrained accent. Each is
-     light-dark(light, dark), picked by color-scheme below. */
+  /* Colors. Each is light-dark(<light>, <dark>), and color-scheme below decides
+     which one is used. */
   --paper: light-dark(#fbfaf6, #151513);
   --paper-raised: light-dark(#f4f2ec, #1d1d1a);
   --ink: light-dark(#1d1c1a, #ecebe6);
   --ink-muted: light-dark(#5b5751, #a4a097);
-  /* Quietest text; still >= 4.5:1 (WCAG AA) on --paper and --paper-raised. */
+  /* The least prominent text color. Its contrast is still at least 4.5:1 (WCAG AA)
+     on --paper and --paper-raised. */
   --ink-faint: light-dark(#706c65, #89867d);
   --rule: light-dark(#e2ded5, #2e2d29);
   --accent: light-dark(#9b3d22, #e3906c);
   --accent-ink: light-dark(#7d2f19, #f0a886);
   --focus: light-dark(#2f5fa7, #8db4f0);
 
-  /* Follow the system until the visitor chooses with the theme toggle, which
-     sets data-theme on <html>. */
+  /* Follow the system setting until the visitor uses the theme toggle, which sets
+     data-theme on <html>. */
   color-scheme: light dark;
 
-  /* Showing or hiding things by theme, which light-dark() can't do (it only
-     takes colors): display: var(--light-only) or var(--dark-only). */
+  /* Use display: var(--light-only) or var(--dark-only) to show an element in only
+     one theme. light-dark() can't do this, because it only works with colors. */
   --light-only: block;
   --dark-only: none;
 }

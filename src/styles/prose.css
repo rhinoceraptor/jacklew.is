@@ -57,7 +57,7 @@
   background: var(--paper-raised);
 }
 
-/* Images on their own line read as figures; give them room. */
+/* Add more space above images that are on their own line. */
 .prose p:has(> img:only-child) {
   --flow: var(--space-m);
 }
@@ -87,8 +87,9 @@
   tab-size: 2;
 }
 
-/* Shiki dual themes with defaultColor: false: token colors arrive as
-   --shiki-light/--shiki-dark, so the block can use the site's own background. */
+/* Shiki is set up with two themes and defaultColor: false (astro.config.mjs), so it
+   only sets --shiki-light and --shiki-dark on each token. We choose between them
+   here, and use the site's own background. */
 .prose pre {
   background: var(--paper-raised);
 }
@@ -140,7 +141,7 @@
   opacity: 1;
 }
 
-/* Copying needs the page's script. */
+/* The buttons don't work without JavaScript. */
 @media (scripting: none) {
   .prose .copy-code {
     display: none;
