@@ -1,7 +1,7 @@
 // Renders /resume/ to a one-page PDF with headless Chromium.
 //
 //   dev:   served on request at /JackLewisResume.pdf, rendered from the live dev server
-//   build: written to dist/JackLewisResume.pdf; the build fails if it isn't one page
+//   build: written to dist/JackLewisResume.pdf, and the build fails if it isn't one page
 //
 // Set CHROMIUM_PATH to choose the browser (default: `chromium` on PATH).
 import { writeFile } from 'node:fs/promises';

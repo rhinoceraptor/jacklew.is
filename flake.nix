@@ -42,7 +42,7 @@
           };
 
           # Every package in pnpm-lock.yaml, fetched once. After changing dependencies,
-          # set `hash = lib.fakeHash;`, run `nix build`, and paste the hash from the error.
+          # set `hash` to `lib.fakeHash`, run `nix build`, and paste the hash from the error.
           pnpmDeps = pkgs.fetchPnpmDeps {
             pname = "jacklew.is";
             version = "0";
@@ -63,7 +63,7 @@
               attrs
               // {
                 inherit name src pnpmDeps;
-                dontFixup = true; # static files; nothing to patch
+                dontFixup = true; # static files, nothing to patch
                 nativeBuildInputs = [
                   nodejs
                   pnpm
@@ -77,7 +77,7 @@
             );
 
           # Analytics stay off unless PUBLIC_GA_MEASUREMENT_ID is set and the build is
-          # evaluated with --impure (see README.md); a pure evaluation always reads "".
+          # evaluated with --impure (see README.md). A pure evaluation always reads "".
           gaMeasurementId = builtins.getEnv "PUBLIC_GA_MEASUREMENT_ID";
         in
         {
@@ -87,7 +87,7 @@
           site = mkPnpmRun "jacklew.is" {
             env = {
               CHROMIUM_PATH = lib.getExe pkgs.chromium;
-              # Fallback fonts for Chromium; the page's own fonts are self-hosted.
+              # Fallback fonts for Chromium. The page's own fonts are self-hosted.
               FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.dejavu_fonts ]; };
             }
             // lib.optionalAttrs (gaMeasurementId != "") {
@@ -129,7 +129,7 @@
           packages = [
             pkgs.nodejs_26
             pkgs.pnpm_12
-            pkgs.chromium # resume PDF and photo maps; found as `chromium` on PATH
+            pkgs.chromium # resume PDF and photo maps, found as `chromium` on PATH
           ];
           ASTRO_TELEMETRY_DISABLED = "1";
         };

@@ -94,7 +94,7 @@ export interface Photo {
 
 function load(): Photo[] {
   const generated = z.array(Generated).parse(generatedJson);
-  // A bare `id:` line in the YAML parses as null; treat it like an empty entry.
+  // A bare `id:` line in the YAML parses as null, so treat it like an empty entry.
   const edited = z.record(z.string(), Edited.nullable()).parse(parse(editedSource) ?? {});
   const noEdits = Edited.parse({});
 
@@ -223,7 +223,7 @@ export function formatShutter(seconds: number): string {
 export function cameraName(camera: Photo['camera']): string | undefined {
   const { make, model } = camera;
   if (!model) return make;
-  // Models usually repeat the brand ("Canon EOS 80D", "NIKON Z f"); don't print it twice.
+  // Models usually repeat the brand ("Canon EOS 80D", "NIKON Z f"), so don't print it twice.
   const brand = make?.split(' ')[0];
   if (!brand || model.toLowerCase().startsWith(brand.toLowerCase())) return titleBrand(model);
   return `${titleBrand(brand)} ${model}`;

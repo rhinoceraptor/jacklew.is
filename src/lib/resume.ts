@@ -57,7 +57,7 @@ const Resume = z.object({
 export type Resume = z.infer<typeof Resume>;
 export type Role = z.infer<typeof Role>;
 
-/** Parses and validates resume.yaml; a schema error fails the build. */
+/** Parses and validates resume.yaml. A schema error fails the build. */
 export function loadResume(): Resume {
   // The `yaml` package keeps YYYY-MM as a string, so dates need no coercion.
   return Resume.parse(parse(source));
@@ -67,7 +67,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June', 'July', 'Aug', 'Sept'
 
 const isMonth = (p: string) => /^\d{4}-\d{2}$/.test(p);
 
-/** "2015-05" -> "May 2015"; seasons ("Fall 2012") are shown as written. */
+/** "2015-05" -> "May 2015". Seasons ("Fall 2012") are shown as written. */
 export function formatPeriod(p: string): string {
   if (!isMonth(p)) return p;
   const [year, month] = p.split('-').map(Number);

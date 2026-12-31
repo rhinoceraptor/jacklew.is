@@ -121,7 +121,7 @@ a:hover {
   }
 }
 
-/* Line icons (inline SVG paths); each sets its own stroke-width. */
+/* Line icons (inline SVG paths). Each sets its own stroke-width. */
 .icon {
   fill: none;
   stroke: currentColor;

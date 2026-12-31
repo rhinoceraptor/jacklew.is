@@ -1,6 +1,6 @@
 ---
 // Google Analytics (gtag.js). Renders nothing unless this is a production build
-// and PUBLIC_GA_MEASUREMENT_ID is set; see README.md for setup.
+// and PUBLIC_GA_MEASUREMENT_ID is set. See README.md for setup.
 import { PUBLIC_GA_MEASUREMENT_ID as id } from 'astro:env/client';
 
 const enabled = import.meta.env.PROD && Boolean(id);

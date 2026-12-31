@@ -242,7 +242,7 @@ const offset = takenAt && formatOffset(takenAt);
 
   // Previous/next buttons sit at the figure's edges. When they'd cover the
   // photo (usually a landscape one filling the width), hide them until the
-  // mouse is over the photo; see [data-overlap] in the styles.
+  // mouse is over the photo. See [data-overlap] in the styles.
   const figure = document.querySelector<HTMLElement>('figure.photo')!;
   const checkOverlap = () => {
     const photo = figure.querySelector('img')!.getBoundingClientRect();
@@ -265,7 +265,7 @@ const offset = takenAt && formatOffset(takenAt);
 </script>
 
 <style>
-  /* The page has no top bar; Back sits in the top-left corner instead. */
+  /* The page has no top bar, so Back sits in the top-left corner instead. */
   .back {
     position: absolute;
     top: var(--space-s);
@@ -547,7 +547,7 @@ const offset = takenAt && formatOffset(takenAt);
 
   /* Wide screens: the page is exactly one window tall and never scrolls. The
      photo is centred in its column, so a height-limited (portrait) photo has
-     equal room above and below; if the details don't fit a short window, they
+     equal room above and below. If the details don't fit a short window, they
      scroll within their own column. */
   @media (min-width: 64rem) {
     .photo-page {

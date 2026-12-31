@@ -11,7 +11,7 @@ const FILE = /^(\d{4}-\d{2}-\d{2})-.+\.md$/;
 const FrontMatter = z.strictObject({
   company: z.string(),
   role: z.string().optional(),
-  /** Address block, which can span several lines; defaults to the company. */
+  /** Address block, which can span several lines. Defaults to the company. */
   recipient: z.string().optional(),
   greeting: z.string().default('Dear Hiring Manager,'),
   closing: z.string().default('Sincerely,'),

@@ -5,7 +5,7 @@
 #   details    - web only, inside the role's "More detail" dropdown
 #   stack      - technologies, shown on both
 # Roles and education take `start` and `end`, each a month (2015-05) or a
-# season (Fall 2012); omit `end` for something current ("Present").
+# season (Fall 2012). Omit `end` for something current ("Present").
 
 basics:
   name: Jack Lewis
@@ -19,7 +19,7 @@ basics:
     - network: GitHub
       username: rhinoceraptor
       url: https://github.com/rhinoceraptor
-      # Web page only; left off the printed resume to save space.
+      # Web page only, left off the printed resume to save space.
       print: false
     - network: LinkedIn
       username: lewisjack1

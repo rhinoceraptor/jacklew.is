@@ -11,7 +11,7 @@
 //   - adds a stub to src/data/photos.yaml for new photos. That file is yours:
 //     titles, alt text, cities and location overrides go there. The stub's title
 //     and alt text come from the photo's Title and Caption in Photos, if it has
-//     them; entries you've edited are never changed by this script.
+//     them. Entries you've edited are never changed by this script.
 //   - looks up the city, state and country for photos with a location (your
 //     `location` in photos.yaml, else the camera's GPS) from OpenStreetMap's
 //     Nominatim service, at most one request per second. Results are kept in
@@ -540,11 +540,11 @@ const doc: Document = parseDocument(
     () => `# Hand-edited details for each photo, keyed by id (see photos.generated.json).
 # Every field is optional:
 #   title     shown on the photo page
-#   alt       alt text; describe what's in the photo
-#   city      e.g. "Ann Arbor, MI"; photos are grouped and tagged by this.
+#   alt       alt text, which should describe what's in the photo
+#   city      e.g. "Ann Arbor, MI". Photos are grouped and tagged by this.
 #             Leave blank to use the place looked up from the photo's location.
-#   location  { lat, lon } to set or override (e.g. coarsen) the camera's GPS;
-#             the import script looks up the city for it
+#   location  { lat, lon } to set or override (e.g. coarsen) the camera's GPS.
+#             The import script looks up the city for it.
 #   hidden    true to leave a photo out of the site
 `,
   ),
@@ -622,7 +622,7 @@ if (prune) {
   for (const p of missing) {
     byId.delete(p.id);
     await rm(new URL(`${p.id}/`, outRoot), { recursive: true, force: true });
-    // Drop its YAML entry only if it's an untouched stub; keep anything you wrote.
+    // Drop its YAML entry only if it's an untouched stub. Keep anything you wrote.
     const untouched = isStub(edited.get(p.id));
     if (untouched) doc.delete(p.id);
     console.log(`  pruned ${p.id}${untouched ? '' : ' (kept its photos.yaml entry, which has your edits)'}`);

@@ -23,7 +23,7 @@ pnpm format     # format the code with Prettier
 `pnpm check`, `pnpm lint` and `pnpm format:check`, which are the same checks CI runs before deploying.
 To commit without it, use `git commit --no-verify`.
 
-`nix build` builds the site into `result/` the way CI does, in a sandbox with no network;
+`nix build` builds the site into `result/` the way CI does, in a sandbox with no network.
 `nix flake check` also runs the type check, ESLint and the formatting check. When `pnpm-lock.yaml` changes, the `hash` of
 `pnpmDeps` in `flake.nix` has to change too: set it to `lib.fakeHash`, run `nix build`, and
 paste in the hash from the error.
@@ -44,11 +44,11 @@ paste in the hash from the error.
 
 ## Resume
 
-Edit `src/data/resume.yaml`. Each role's `highlights` show on the page and when printed;
+Edit `src/data/resume.yaml`. Each role's `highlights` show on the page and when printed.
 `details` are web-only, behind "More detail". Dates are a month (`2015-05`) or a season
-(`Fall 2012`); leave out `end` for "Present". Profiles with `print: false` are left off the
+(`Fall 2012`). Leave out `end` for "Present". Profiles with `print: false` are left off the
 printed copy. `pnpm build` prints the page to `dist/JackLewisResume.pdf` with headless Chromium
-(`chromium` on your PATH, or set `CHROMIUM_PATH`) and fails if it runs past one Letter page;
+(`chromium` on your PATH, or set `CHROMIUM_PATH`) and fails if it runs past one Letter page.
 `pnpm dev` serves a fresh one at `/JackLewisResume.pdf`.
 
 ## Cover letters
@@ -83,14 +83,14 @@ Add `src/content/posts/YYYY-MM-DD-<slug>.md`:
 ---
 title: My post
 date: 2026-10-21
-description: Optional summary; defaults to the first paragraph.
-draft: true # optional; drafts only show in `pnpm dev`
+description: Optional summary, defaults to the first paragraph.
+draft: true # optional, drafts only show in `pnpm dev`
 ---
 
 ![Alt text](./images/<slug>/photo.jpg)
 ```
 
-Put images in `src/content/posts/images/<slug>/`; they're resized and converted at build time.
+Put images in `src/content/posts/images/<slug>/`. They're resized and converted at build time.
 Code blocks whose lines start with `$ ` or `# ` get a Copy button that copies just the commands.
 `aliases` and `feedId` exist for posts imported from the old Jekyll site, to keep their old URLs
 and feed entries working.
@@ -104,7 +104,7 @@ pnpm photos:import [folder]   # default: ~/Downloads/blog
 Reads each JPEG's EXIF (camera, lens, settings, time, GPS), writes resized AVIF/JPEG copies with
 all metadata stripped to `public/photos/<id>/`, and looks up the city/state/country for photos
 with a location (OpenStreetMap Nominatim, cached). Originals never go in the repo. Re-running
-re-encodes only photos whose pixels changed; flags:
+re-encodes only photos whose pixels changed. Flags:
 
 - `--force` re-encodes every photo
 - `--no-geocode` skips place lookups
@@ -112,7 +112,7 @@ re-encodes only photos whose pixels changed; flags:
 - `--prune` removes photos whose originals are no longer in the folder
 
 Then fill in `src/data/photos.yaml`: `title`, `alt` (describe the photo), `city` (overrides the
-looked-up one), `location: { lat, lon }` (sets or coarsens the camera's GPS; re-run the import to
+looked-up one), `location: { lat, lon }` (sets or coarsens the camera's GPS, re-run the import to
 look up its city) and `hidden: true`.
 
 To add or update photos from Apple Photos, select them and use File → Export → Export N Photos
@@ -126,13 +126,14 @@ photo's date or file name gives it a new id, so its old entry turns up as orphan
 
 The site uses Adobe's Source family: Source Serif for all text and Source Code Pro for code and
 tech stacks. Both are open source (SIL Open Font License), installed from their Fontsource npm
-packages and set up in the `fonts` section of `astro.config.mjs`; Astro self-hosts them with
+packages and set up in the `fonts` section of `astro.config.mjs`. Astro self-hosts them with
 metric-matched fallbacks. The families used by each role are set in `src/styles/tokens.css`.
 
 To try other fonts, open **Fonts** in the dev toolbar (`pnpm dev` only). It lists free
 candidates for headings, text, labels and mono, loads them from Google Fonts on demand, and
-remembers your picks in the browser; `/demo` (dev only) shows sample text in every role. The list
-is in `src/dev/font-picker/fonts.ts`; to make a pick permanent, install its Fontsource package and add it to `fonts` in `astro.config.mjs`.
+remembers your picks in the browser. `/demo` (dev only) shows sample text in every role. The list
+is in `src/dev/font-picker/fonts.ts`. To make a pick permanent, install its Fontsource package and add it to
+`fonts` in `astro.config.mjs`.
 
 ## Analytics
 
@@ -141,7 +142,7 @@ set at build time, and never loads in `pnpm dev`. To turn it on:
 
 1. In Google Analytics, open (or create) the property for jacklew.is, go to Admin → Data
    streams → Web, and copy the **Measurement ID** (`G-XXXXXXXXXX`). The old Jekyll site used
-   `G-L6QHCH2VGW`; reuse it to keep your history in one place.
+   `G-L6QHCH2VGW`. Reuse it to keep your history in one place.
 2. Give the build the ID (it fails if the ID doesn't start with `G-`):
    - Locally: put `PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX` in `.env` (gitignored), then
      `pnpm build && pnpm preview`.
@@ -150,7 +151,7 @@ set at build time, and never loads in `pnpm dev`. To turn it on:
    - GitHub Pages: in the repo's Settings → Secrets and variables → Actions → Variables, add
      `PUBLIC_GA_MEASUREMENT_ID`. The deploy workflow already passes it to the build.
 3. Deploy, open the live site, and check Reports → Realtime in GA for your visit (ad blockers
-   hide it; try a private window without extensions).
+   hide it, so try a private window without extensions).
 4. GA sets cookies. With EU/UK visitors you may need a consent banner or GA's consent mode,
    or a cookieless tool instead (Plausible, GoatCounter, Cloudflare Web Analytics), which
    would replace that one component.

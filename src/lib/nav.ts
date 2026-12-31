@@ -9,7 +9,7 @@ export const navItems = [
 
 /**
  * Whether a nav item is the current section. Blog also covers post pages,
- * which live under /YYYY/MM/; Photos covers everything under /photos/.
+ * which live under /YYYY/MM/. Photos covers everything under /photos/.
  */
 export function isCurrent(pathname: string, href: string): boolean {
   const path = pathname.replace(/\/?$/, '/');

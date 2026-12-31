@@ -1,11 +1,11 @@
 # Hand-edited details for each photo, keyed by id (see photos.generated.json).
 # Every field is optional:
 #   title     shown on the photo page
-#   alt       alt text; describe what's in the photo
-#   city      e.g. "Ann Arbor, MI"; photos are grouped and tagged by this.
+#   alt       alt text, which should describe what's in the photo
+#   city      e.g. "Ann Arbor, MI". Photos are grouped and tagged by this.
 #             Leave blank to use the place looked up from the photo's location.
-#   location  { lat, lon } to set or override (e.g. coarsen) the camera's GPS;
-#             the import script looks up the city for it
+#   location  { lat, lon } to set or override (e.g. coarsen) the camera's GPS.
+#             The import script looks up the city for it.
 #   hidden    true to leave a photo out of the site
 
 2018-05-27-img-0680:

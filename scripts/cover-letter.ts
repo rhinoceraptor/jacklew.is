@@ -2,7 +2,7 @@
 //
 //   pnpm letter <name>     (all or part of the file name, e.g. "acme")
 //
-// Letters are kept outside this repo; see "Cover letters" in README.md.
+// Letters are kept outside this repo. See "Cover letters" in README.md.
 import { writeFile } from 'node:fs/promises';
 import { dev } from 'astro';
 import { letterPath, lettersDir, listLetters } from '../src/dev/cover-letters/letters.ts';
